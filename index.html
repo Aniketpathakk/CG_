@@ -54,6 +54,22 @@
       color: #38bdf8;
       font-size: 28px;
     }
+    .watermark {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 10;
+      transform: translateX(-50%);
+      color: #e2e8f0;
+      opacity: 0.3;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: Arial, sans-serif;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -71,5 +87,6 @@
       </a>
     </div>
   </main>
+  <div class="watermark" aria-hidden="true">ANIIKETPATHAK</div>
 </body>
 </html>

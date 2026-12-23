@@ -48,6 +48,22 @@
       text-align: center;
       background: rgba(15, 23, 42, 0.75);
     }
+    .site-watermark {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 9999;
+      transform: translateX(-50%);
+      color: #e2e8f0;
+      opacity: 0.3;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body class="bg-stage text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-sky-500/30">
@@ -966,5 +982,6 @@
       requestAnimationFrame(animate);
     };
   </script>
+  <div class="site-watermark" aria-hidden="true">ANIIKETPATHAK</div>
 </body>
 </html>
