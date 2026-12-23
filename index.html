@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="0; url=UNIT1.html">
   <title>Computer Graphics Exam Explainers</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -15,15 +15,61 @@
       color: #e2e8f0;
       font-family: system-ui, sans-serif;
     }
-    main { text-align: center; }
-    a { color: #38bdf8; }
+    main {
+      width: min(760px, calc(100% - 32px));
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 8px;
+      font-size: clamp(28px, 5vw, 48px);
+    }
+    .subtitle {
+      margin: 0 0 32px;
+      color: #94a3b8;
+    }
+    .units {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .unit-card {
+      display: block;
+      min-height: 180px;
+      padding: 28px 24px;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      background: #0f172a;
+      color: #f8fafc;
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+    .unit-card:hover {
+      transform: translateY(-4px);
+      border-color: #38bdf8;
+      background: #172033;
+    }
+    .unit-card strong {
+      display: block;
+      margin-bottom: 12px;
+      color: #38bdf8;
+      font-size: 28px;
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>Computer Graphics Exam Explainers</h1>
-    <p><a href="UNIT1.html">Open Unit 1</a></p>
-    <p><a href="UNIT2.html">Open Unit 2</a></p>
+    <p class="subtitle">Choose a unit to open.</p>
+    <div class="units">
+      <a class="unit-card" href="UNIT1.html">
+        <strong>Unit 1</strong>
+        Graphics Systems and Algorithms
+      </a>
+      <a class="unit-card" href="UNIT2.html">
+        <strong>Unit 2</strong>
+        Transformations
+      </a>
+    </div>
   </main>
 </body>
 </html>
