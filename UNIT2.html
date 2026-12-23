@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Graphics — Transformations Animated Explainer (Q1–Q10)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            stage: '#060a14',
+            panel: '#0f172a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #060a14; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .glass-sub {
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+    .matrix-bracket {
+      position: relative;
+      display: inline-grid;
+      gap: 2px 10px;
+      padding: 4px 10px;
+      border-left: 2px solid #38bdf8;
+      border-right: 2px solid #38bdf8;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.3;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.75);
+    }
+  </style>
+</head>
+<body class="bg-stage text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-sky-500/30">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-panel/90 backdrop-blur-md">
+    <div class="max-w-[1500px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-violet-600 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/20">
+          <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">
+            Computer Graphics — <span class="text-sky-400">Transformations Animated Explainer</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Q1–Q10 • 2D, 3D, Homogeneous Coordinates &amp; Window-to-Viewport</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <label class="hidden sm:flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700">
+          <input id="autoAdvanceToggle" type="checkbox" checked class="accent-sky-400 w-3.5 h-3.5 rounded" />
+          Auto-Advance
+        </label>
+        <div class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-mono text-sky-300">
+          <span id="sceneCounter">01 / 10</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1500px] mx-auto p-3 sm:p-5 flex flex-col gap-4">
+
+    <!-- Scene Selector Pills (Q1 to Q10) -->
+    <div id="scenePills" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Stage Header + Interactive Scene Controls -->
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <span id="sceneBadge" class="inline-block text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-1">Scene 1 • 10 Marks</span>
+        <h2 id="sceneTitle" class="text-lg sm:text-2xl font-bold text-white leading-tight">Geometric Transformations &amp; Matrices</h2>
+      </div>
+      <div id="sceneControls" class="flex flex-wrap items-center gap-2"></div>
+    </div>
+
+    <!-- Main Video Canvas Viewport -->
+    <div class="relative w-full aspect-[16/9] min-h-[300px] sm:min-h-[400px] max-h-[540px] rounded-2xl overflow-hidden border border-slate-700/80 bg-[#040812] shadow-2xl shadow-black/75">
+      <canvas id="stageCanvas"></canvas>
+
+      <!-- Live Hinglish Subtitle Overlay -->
+      <div class="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-6 sm:right-6 flex justify-center pointer-events-none">
+        <div class="glass-sub max-w-3xl bg-slate-950/85 border border-slate-700/75 rounded-xl px-4 py-2 sm:px-5 sm:py-2.5 text-center">
+          <span class="text-[10px] font-mono uppercase tracking-widest text-amber-400 block mb-0.5">Live Hinglish Voiceover</span>
+          <p id="subtitleText" class="text-xs sm:text-sm md:text-[15px] text-slate-100 font-medium leading-snug"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video Player Controls Bar -->
+    <div class="rounded-2xl bg-panel border border-slate-800 p-3 sm:p-4 flex flex-col gap-3">
+      <!-- Timeline Scrub Bar -->
+      <div class="flex items-center gap-3">
+        <span id="timeCurrent" class="text-xs font-mono text-slate-400 w-10 text-right">0:00</span>
+        <div id="timelineContainer" class="relative flex-1 h-2.5 bg-slate-800 rounded-full cursor-pointer overflow-hidden">
+          <div id="timelineFill" class="h-full bg-gradient-to-r from-sky-500 via-indigo-400 to-violet-400 rounded-full w-0"></div>
+        </div>
+        <span id="timeTotal" class="text-xs font-mono text-slate-400 w-10">0:15</span>
+      </div>
+
+      <!-- Buttons Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button id="prevBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            <span class="hidden sm:inline">Prev</span>
+          </button>
+          <button id="playPauseBtn" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95 shadow-lg shadow-sky-500/25">
+            <svg id="playIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <span id="playPauseText">Pause</span>
+          </button>
+          <button id="nextBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition active:scale-95">
+            <span class="hidden sm:inline">Next</span>
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button id="replayBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Replay Scene">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] text-slate-400 mr-1 hidden sm:inline">Speed:</span>
+          <button data-speed="0.5" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition">0.5x</button>
+          <button data-speed="1" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40 transition">1x</button>
+          <button data-speed="2" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition">2x</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dual-Language Study Panel: Exam-Ready English Notes + Key Matrices -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      <div class="xl:col-span-2 rounded-2xl bg-panel border border-slate-800 p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Exam-Ready English Notes (10 Marks)
+          </h3>
+          <span class="text-[11px] font-mono text-slate-400">Underline bold keywords</span>
+        </div>
+        <ul id="examPoints" class="space-y-2 text-sm text-slate-200 leading-relaxed"></ul>
+        <div id="memoryTrickBox" class="mt-1 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-200"></div>
+      </div>
+
+      <div class="rounded-2xl bg-panel border border-slate-800 p-4 sm:p-5 flex flex-col gap-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/>
+          </svg>
+          Key Matrices &amp; Formulas
+        </h3>
+        <div id="formulaBox" class="text-xs sm:text-sm font-mono bg-slate-950/75 border border-slate-800 rounded-xl p-3.5 text-slate-200 space-y-3 overflow-x-auto"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    //  SCENE DEFINITIONS (Q1 - Q10)
+    // =========================================================================
+    const scenes = [
+      {
+        id: 1,
+        pill: "Q1: Basics",
+        title: "Q1. Geometric Transformations & Matrices",
+        duration: 15,
+        subtitle: "Triangle ko dekho: Translation (move), Rotation (turn), Scaling (resize), Reflection (mirror), aur Shearing (slant) — sab 3×3 matrix se hote hain!",
+        points: [
+          "<strong>Geometric Transformation:</strong> Process of changing the position, size, orientation, or shape of an object.",
+          "<strong>Transformation Matrix:</strong> Using <strong>column vectors</strong> P' = M·P, the rightmost matrix acts first.",
+          "<strong>Homogeneous Coordinates:</strong> Adding a third coordinate (x, y, 1) lets all 2D transformations use <strong>3×3 matrices</strong>.",
+          "<strong>5 Basic 2D Transformations:</strong> Translation, Rotation, Scaling, Reflection, and Shearing."
+        ],
+        trick: "Memory Trick: TRS = Translate (add), Rotate (cos/sin), Scale (multiply). Reflection = mirror, Shear = slant!",
+        formulas: [
+          `<div class="text-sky-300 mb-1">2D Homogeneous Point:</div><div>P = [x, y, 1]ᵀ  ⇒  P' = M · P</div>`,
+          `<div class="text-emerald-300 mb-1">Translation (T):</div><div class="matrix-bracket" style="grid-template-columns:repeat(3,auto)"><span>1</span><span>0</span><span>tₓ</span><span>0</span><span>1</span><span>tᵧ</span><span>0</span><span>0</span><span>1</span></div>`,
+          `<div class="text-violet-300 mb-1">Rotation (R):</div><div class="matrix-bracket" style="grid-template-columns:repeat(3,auto)"><span>cosθ</span><span>-sinθ</span><span>0</span><span>sinθ</span><span>cosθ</span><span>0</span><span>0</span><span>0</span><span>1</span></div>`
+        ]
+      },
+      {
+        id: 2,
+        pill: "Q2: 2D (T,R,S)",
+        title: "Q2. 2D Homogeneous Coordinates (T, R, S)",
+        duration: 15,
+        subtitle: "Point P(2,1) ko [2, 1, 1]ᵀ banaya. Translation (+3,+2) se (5,3), Rotation 90° se (-1,2), aur Scaling (2,3) se (4,3) milta hai!",
+        points: [
+          "<strong>Translation:</strong> x' = x + tₓ, y' = y + tᵧ. Preserves size and shape.",
+          "<strong>Rotation (Anticlockwise):</strong> x' = x·cosθ − y·sinθ, y' = x·sinθ + y·cosθ.",
+          "<strong>Scaling:</strong> x' = sₓ·x, y' = sᵧ·y. Uniform when sₓ = sᵧ; non-uniform otherwise."
+        ],
+        trick: "Memory Trick: 90° anticlockwise shortcut ⇒ (x, y) → (−y, x).",
+        formulas: [
+          `<div class="text-amber-300 mb-1">P = (2, 1) → [2, 1, 1]ᵀ</div>`,
+          `T(3, 2):  [2+3, 1+2, 1]ᵀ = <b>(5, 3)</b>`,
+          `R(90°):  [-1, 2, 1]ᵀ = <b>(-1, 2)</b>`,
+          `S(2, 3):  [2×2, 3×1, 1]ᵀ = <b>(4, 3)</b>`
+        ]
+      },
+      {
+        id: 3,
+        pill: "Q3: 3D (4×4)",
+        title: "Q3. 3D Transformations (4×4 Matrices)",
+        duration: 15,
+        subtitle: "3D mein point (x, y, z, 1) hota hai aur matrix 4×4! Toggle buttons se X, Y, ya Z-axis rotation aur 3D scaling/translation test karo.",
+        points: [
+          "<strong>3D Homogeneous Coordinates:</strong> Represent a point as <strong>[x, y, z, 1]ᵀ</strong> with <strong>4×4 matrices</strong>.",
+          "<strong>3D Rotation:</strong> Follows the <strong>right-hand rule</strong>. The coordinate of the rotation axis remains unchanged.",
+          "<strong>3D Scaling:</strong> Scales dimensions along x, y, and z using sₓ, sᵧ, s𝓏."
+        ],
+        trick: "Memory Trick: Rx keeps x fixed, Ry keeps y fixed, Rz keeps z fixed!",
+        formulas: [
+          `<div class="text-sky-300 mb-1">3D Translation (4×4):</div><div class="matrix-bracket" style="grid-template-columns:repeat(4,auto)"><span>1</span><span>0</span><span>0</span><span>tₓ</span><span>0</span><span>1</span><span>0</span><span>tᵧ</span><span>0</span><span>0</span><span>1</span><span>t𝓏</span><span>0</span><span>0</span><span>0</span><span>1</span></div>`,
+          `<div class="text-emerald-300 mb-1">3D Scaling (4×4):</div><div class="matrix-bracket" style="grid-template-columns:repeat(4,auto)"><span>sₓ</span><span>0</span><span>0</span><span>0</span><span>0</span><span>sᵧ</span><span>0</span><span>0</span><span>0</span><span>0</span><span>s𝓏</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span></div>`
+        ]
+      },
+      {
+        id: 4,
+        pill: "Q4: Reflect/Shear",
+        title: "Q4. Reflection & Shearing (2D & 3D)",
+        duration: 15,
+        subtitle: "Reflection mirror image banata hai (X-axis, Y-axis, ya y=x ke across). Shearing square ko slant karke parallelogram bana deta hai!",
+        points: [
+          "<strong>Reflection:</strong> Produces a <strong>mirror image</strong> about a line (2D) or plane (3D). Preserves distances.",
+          "<strong>2D Reflections:</strong> x-axis: (x, −y) | y-axis: (−x, y) | y = x: (y, x).",
+          "<strong>Shearing:</strong> Slants an object by shifting one coordinate proportional to another: x' = x + kₓ·y."
+        ],
+        trick: "Memory Trick: Reflection flips signs or swaps coordinates. Shear adds k × other coordinate.",
+        formulas: [
+          `<div class="text-rose-300 mb-1">X-axis Reflection Fₓ:</div><div class="matrix-bracket" style="grid-template-columns:repeat(3,auto)"><span>1</span><span>0</span><span>0</span><span>0</span><span>-1</span><span>0</span><span>0</span><span>0</span><span>1</span></div>`,
+          `<div class="text-amber-300 mb-1">X-Shear Hₓ:</div><div class="matrix-bracket" style="grid-template-columns:repeat(3,auto)"><span>1</span><span>kₓ</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>1</span></div>`
+        ]
+      },
+      {
+        id: 5,
+        pill: "Q5: Composite",
+        title: "Q5. Composite Transformations & Order Matters (T·R ≠ R·T)",
+        duration: 15,
+        subtitle: "Left side (T·R): pehle Rotate, phir Translate. Right side (R·T): pehle Translate, phir Rotate — result bilkul alag! Isiliye order matter karta hai.",
+        points: [
+          "<strong>Composite Transformation:</strong> Combining multiple transformations into a <strong>single matrix M</strong>.",
+          "<strong>Non-Commutative:</strong> Matrix multiplication depends on order: <strong>T · R ≠ R · T</strong>.",
+          "<strong>Column Vector Rule:</strong> In M = T · R · S, the <strong>rightmost matrix (S) acts first</strong>."
+        ],
+        trick: "Memory Trick: Read column-vector products from RIGHT to LEFT!",
+        formulas: [
+          `2D Composite:  <b>M = T · R · S</b>`,
+          `3D Composite:  <b>M = T · R𝓏 · Rᵧ · Rₓ · S</b>`,
+          `<span class="text-rose-300">Order Warning:  T · R ≠ R · T</span>`
+        ]
+      },
+      {
+        id: 6,
+        pill: "Q6: Arb. Rotation",
+        title: "Q6. Rotation About an Arbitrary Point C(a, b)",
+        duration: 15,
+        subtitle: "3 Steps: (1) Point C(a,b) ko origin par lao T(-a,-b), (2) Angle θ se rotate karo R(θ), (3) Wapas T(a,b) se apni jagah le jao!",
+        points: [
+          "<strong>Step 1:</strong> Translate fixed point C(a, b) to the origin using <strong>T(−a, −b)</strong>.",
+          "<strong>Step 2:</strong> Rotate about the origin by angle θ using <strong>R(θ)</strong>.",
+          "<strong>Step 3:</strong> Translate back to (a, b) using <strong>T(a, b)</strong>."
+        ],
+        trick: "Memory Trick: Move → Rotate → Move Back!  M = T(a,b) · R(θ) · T(-a,-b)",
+        formulas: [
+          `<b>M = T(a, b) · R(θ) · T(−a, −b)</b>`,
+          `x' = a + (x−a)cosθ − (y−b)sinθ`,
+          `y' = b + (x−a)sinθ + (y−b)cosθ`
+        ]
+      },
+      {
+        id: 7,
+        pill: "Q7: Arb. Reflect",
+        title: "Q7. Reflection About an Arbitrary Line (y = x + 1)",
+        duration: 15,
+        subtitle: "5 Steps: Line ko origin par lao → x-axis par rotate karo → x-axis ke across reflect karo → wapas rotate karo → wapas translate karo!",
+        points: [
+          "<strong>Line:</strong> Passes through (0, 1) at angle φ = 45° with the x-axis.",
+          "<strong>5-Step Sequence:</strong> T(0,−1) → R(−45°) → Fₓ → R(+45°) → T(0,+1).",
+          "<strong>Property:</strong> Mirror line is the <strong>perpendicular bisector</strong> of segment P–P'."
+        ],
+        trick: "Memory Trick: T → R → Fₓ → R⁻¹ → T⁻¹ (in execution order).",
+        formulas: [
+          `<b>M = T(a,b) · R(φ) · Fₓ · R(−φ) · T(−a,−b)</b>`,
+          `Example: P(2,1) across y = x + 1 ⇒ <b>P'(0,3)</b>`,
+          `Midpoint = (1, 2) lies on y = x + 1 ✓`
+        ]
+      },
+      {
+        id: 8,
+        pill: "Q8: Quad Map",
+        title: "Q8. Unit Square to General Quadrilateral (Bilinear)",
+        duration: 15,
+        subtitle: "Unit square (0,0)-(1,1) ke andar (u,v) point move kar raha hai. Chaar corners ke weights ka sum hamesha 1 hota hai — center (0.5,0.5) maps to (1.75,1)!",
+        points: [
+          "<strong>Unit Square Corners:</strong> (0,0), (1,0), (1,1), (0,1) parameterized by 0 ≤ u, v ≤ 1.",
+          "<strong>Bilinear Interpolation:</strong> Smoothly blends the 4 target corners using weights summing to 1.",
+          "<strong>Projective Mapping:</strong> Uses a 3×3 homography matrix to preserve all straight lines."
+        ],
+        trick: "Memory Trick: Square = 4 corners (bilinear). Cube = 8 corners (trilinear).",
+        formulas: [
+          `Q(u,v) = (1−u)(1−v)Q₀₀ + u(1−v)Q₁₀<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ uvQ₁₁ + (1−u)vQ₀₁`,
+          `At (0.5, 0.5): all weights = <b>0.25</b>`,
+          `Mapped center = <b>(1.75, 1.0)</b>`
+        ]
+      },
+      {
+        id: 9,
+        pill: "Q9: Infinity",
+        title: "Q9. Homogeneous Coordinates & Points at Infinity",
+        duration: 15,
+        subtitle: "(2,3,1), (4,6,2), aur (6,9,3) sab ek hi ray par hain aur W=1 plane ko (2,3) par kaat'te hain. Parallel lines W=0 vanishing point par milti hain!",
+        points: [
+          "<strong>Projective Equivalence:</strong> Scalar multiples (X, Y, W) represent the same Cartesian point <strong>(X/W, Y/W)</strong>.",
+          "<strong>Point at Infinity:</strong> When <strong>W = 0</strong>, (X, Y, 0) represents a pure direction.",
+          "<strong>Vanishing Point:</strong> In perspective drawing, parallel lines appear to converge at a vanishing point."
+        ],
+        trick: "Memory Trick: W = 1 ⇒ ordinary point. W = 0 ⇒ direction at infinity.",
+        formulas: [
+          `(8, 12, 4) ÷ 4 = <b>(2, 3)</b>`,
+          `W = 0  ⇒  Point at infinity (direction)`,
+          `T · [2, 1, 0]ᵀ = [2, 1, 0]ᵀ (unchanged)`
+        ]
+      },
+      {
+        id: 10,
+        pill: "Q10: Viewport",
+        title: "Q10. Window-to-Viewport Transformation",
+        duration: 15,
+        subtitle: "World Window (0..100, 0..50) se point P(25,10) ko Screen Viewport (10..210, 20..120) par map kiya: Sx=2, Sy=2 ⇒ P'(60,40)!",
+        points: [
+          "<strong>Window:</strong> Selected rectangular region in world coordinates.",
+          "<strong>Viewport:</strong> Display rectangular region on screen coordinates.",
+          "<strong>Aspect Ratio:</strong> If Sₓ ≠ Sᵧ, the displayed object may appear stretched or squashed."
+        ],
+        trick: "Memory Trick: Subtract → Scale → Add!",
+        formulas: [
+          `Sₓ = (210−10) / (100−0) = <b>2</b>`,
+          `Sᵧ = (120−20) / (50−0) = <b>2</b>`,
+          `xᵥ = 10 + (25−0)×2 = <b>60</b>`,
+          `yᵥ = 20 + (10−0)×2 = <b>40</b>`
+        ]
+      }
+    ];
+
+    // =========================================================================
+    //  STATE & DOM
+    // =========================================================================
+    let currentSceneIdx = 0;
+    let isPlaying = true;
+    let speed = 1;
+    let sceneTime = 0;
+    let lastTs = null;
+
+    // Interactive toggles
+    let q3Axis = 'all'; // 'x' | 'y' | 'z' | 'all'
+    let q4Mode = 'reflect'; // 'reflect' | 'shear'
+
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const scenePillsEl = document.getElementById('scenePills');
+    const sceneBadgeEl = document.getElementById('sceneBadge');
+    const sceneTitleEl = document.getElementById('sceneTitle');
+    const sceneCounterEl = document.getElementById('sceneCounter');
+    const sceneControlsEl = document.getElementById('sceneControls');
+    const subtitleTextEl = document.getElementById('subtitleText');
+    const examPointsEl = document.getElementById('examPoints');
+    const memoryTrickBoxEl = document.getElementById('memoryTrickBox');
+    const formulaBoxEl = document.getElementById('formulaBox');
+    const timelineFillEl = document.getElementById('timelineFill');
+    const timelineContainerEl = document.getElementById('timelineContainer');
+    const timeCurrentEl = document.getElementById('timeCurrent');
+    const timeTotalEl = document.getElementById('timeTotal');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const playPauseText = document.getElementById('playPauseText');
+    const autoAdvanceToggle = document.getElementById('autoAdvanceToggle');
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(200, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function renderPills() {
+      scenePillsEl.innerHTML = '';
+      scenes.forEach((s, idx) => {
+        const active = idx === currentSceneIdx;
+        const btn = document.createElement('button');
+        btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-mono font-medium border transition ${
+          active
+            ? 'bg-sky-500 text-slate-950 border-sky-400 font-bold shadow-lg shadow-sky-500/20'
+            : 'bg-panel text-slate-300 border-slate-800 hover:bg-slate-800 hover:border-slate-700'
+        }`;
+        btn.textContent = s.pill;
+        btn.onclick = () => loadScene(idx);
+        scenePillsEl.appendChild(btn);
+      });
+    }
+
+    function renderSceneControls() {
+      sceneControlsEl.innerHTML = '';
+      const id = scenes[currentSceneIdx].id;
+      if (id === 3) {
+        const opts = [
+          { k: 'all', lbl: 'All Axes' },
+          { k: 'x', lbl: 'Rx (X-axis)' },
+          { k: 'y', lbl: 'Ry (Y-axis)' },
+          { k: 'z', lbl: 'Rz (Z-axis)' }
+        ];
+        opts.forEach(o => {
+          const b = document.createElement('button');
+          b.className = `px-2.5 py-1 rounded-lg text-xs font-mono border transition ${
+            q3Axis === o.k ? 'bg-sky-500/20 border-sky-400 text-sky-300' : 'bg-slate-800 border-slate-700 text-slate-300'
+          }`;
+          b.textContent = o.lbl;
+          b.onclick = () => { q3Axis = o.k; renderSceneControls(); };
+          sceneControlsEl.appendChild(b);
+        });
+      } else if (id === 4) {
+        const opts = [
+          { k: 'reflect', lbl: 'Reflection (Mirror)' },
+          { k: 'shear', lbl: 'Shearing (Slant)' }
+        ];
+        opts.forEach(o => {
+          const b = document.createElement('button');
+          b.className = `px-3 py-1 rounded-lg text-xs font-mono border transition ${
+            q4Mode === o.k ? 'bg-violet-500/20 border-violet-400 text-violet-300' : 'bg-slate-800 border-slate-700 text-slate-300'
+          }`;
+          b.textContent = o.lbl;
+          b.onclick = () => { q4Mode = o.k; renderSceneControls(); };
+          sceneControlsEl.appendChild(b);
+        });
+      }
+    }
+
+    function loadScene(idx) {
+      currentSceneIdx = (idx + scenes.length) % scenes.length;
+      sceneTime = 0;
+      const s = scenes[currentSceneIdx];
+      sceneBadgeEl.textContent = `Scene ${s.id} of ${scenes.length} • 10 Marks`;
+      sceneTitleEl.textContent = s.title;
+      sceneCounterEl.textContent = `${String(s.id).padStart(2, '0')} / ${scenes.length}`;
+      subtitleTextEl.textContent = s.subtitle;
+      timeTotalEl.textContent = `0:${String(s.duration).padStart(2, '0')}`;
+      examPointsEl.innerHTML = s.points.map(p =>
+        `<li class="flex items-start gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span><span>${p}</span></li>`
+      ).join('');
+      memoryTrickBoxEl.innerHTML = `<span class="font-bold text-amber-300">★ </span>${s.trick}`;
+      formulaBoxEl.innerHTML = s.formulas.map(f => `<div class="border-b border-slate-800/80 last:border-b-0 pb-2 last:pb-0">${f}</div>`).join('');
+      renderPills();
+      renderSceneControls();
+    }
+
+    function fmt(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updatePlayUI() {
+      playIcon.classList.toggle('hidden', isPlaying);
+      pauseIcon.classList.toggle('hidden', !isPlaying);
+      playPauseText.textContent = isPlaying ? 'Pause' : 'Play';
+    }
+
+    playPauseBtn.onclick = () => { isPlaying = !isPlaying; updatePlayUI(); };
+    document.getElementById('prevBtn').onclick = () => loadScene(currentSceneIdx - 1);
+    document.getElementById('nextBtn').onclick = () => loadScene(currentSceneIdx + 1);
+    document.getElementById('replayBtn').onclick = () => { sceneTime = 0; isPlaying = true; updatePlayUI(); };
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.onclick = () => {
+        speed = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        });
+        btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40 transition';
+      };
+    });
+    timelineContainerEl.onclick = (e) => {
+      const r = timelineContainerEl.getBoundingClientRect();
+      sceneTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * scenes[currentSceneIdx].duration;
+    };
+
+    // =========================================================================
+    //  CANVAS HELPERS
+    // =========================================================================
+    function clearBg(w, h) {
+      ctx.fillStyle = '#040812';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148,163,184,0.05)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x < w; x += 32) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = 0; y < h; y += 32) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      ctx.stroke();
+    }
+
+    function drawAxes(cx, cy, size, labelX = 'X', labelY = 'Y') {
+      ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - size, cy); ctx.lineTo(cx + size, cy);
+      ctx.moveTo(cx, cy - size); ctx.lineTo(cx, cy + size);
+      ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(labelX, cx + size - 10, cy - 6);
+      ctx.fillText(labelY, cx + 6, cy - size + 12);
+    }
+
+    function drawPoly(pts, stroke, fill) {
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2.5; ctx.stroke(); }
+    }
+
+    function roundRect(x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+
+    // =========================================================================
+    //  SCENE RENDERERS
+    // =========================================================================
+
+    // Q1: 5 Basic Transformations cycling on a triangle
+    function drawQ1(w, h, p, t) {
+      const phase = Math.floor(p * 5); // 0..4
+      const local = (p * 5) % 1;
+      const e = Math.sin(local * Math.PI);
+      const cx = w * 0.36, cy = h * 0.44;
+      const sc = Math.min(w, h) * 0.13;
+      drawAxes(cx, cy, sc * 2.1);
+
+      const base = [[0, -1], [0.9, 0.7], [-0.7, 0.7]];
+      const names = ['1. TRANSLATION (Move)', '2. ROTATION (Turn)', '3. SCALING (Resize)', '4. REFLECTION (Mirror)', '5. SHEARING (Slant)'];
+      const mats = [
+        [['1','0', (e*1.4).toFixed(1)], ['0','1',(-e*0.8).toFixed(1)], ['0','0','1']],
+        [[Math.cos(e*1.4).toFixed(2), (-Math.sin(e*1.4)).toFixed(2), '0'], [Math.sin(e*1.4).toFixed(2), Math.cos(e*1.4).toFixed(2), '0'], ['0','0','1']],
+        [[(1+e*0.7).toFixed(2), '0', '0'], ['0', (1+e*0.7).toFixed(2), '0'], ['0','0','1']],
+        [['1','0','0'], ['0', (1-2*e).toFixed(2), '0'], ['0','0','1']],
+        [['1', (e*0.9).toFixed(2), '0'], ['0','1','0'], ['0','0','1']]
+      ];
+      const cols = ['#38bdf8', '#a78bfa', '#34d399', '#fb7185', '#fbbf24'];
+
+      // Original ghost triangle
+      drawPoly(base.map(([x,y]) => [cx + x*sc, cy + y*sc]), 'rgba(148,163,184,0.35)', 'rgba(148,163,184,0.06)');
+
+      // Transformed triangle
+      const trans = base.map(([x, y]) => {
+        if (phase === 0) return [x + e*1.2, y - e*0.5];
+        if (phase === 1) {
+          const a = e * 1.4;
+          return [x*Math.cos(a) - y*Math.sin(a), x*Math.sin(a) + y*Math.cos(a)];
+        }
+        if (phase === 2) return [x*(1 + e*0.65), y*(1 + e*0.65)];
+        if (phase === 3) return [x, y*(1 - 2*e)];
+        return [x + e*0.9*y, y];
+      });
+      drawPoly(trans.map(([x,y]) => [cx + x*sc, cy + y*sc]), cols[phase], cols[phase] + '2b');
+
+      // Live 3x3 Matrix card on right
+      const mx = w * 0.64, my = h * 0.24;
+      roundRect(mx, my, Math.min(240, w*0.3), 150, 14, '#0f172a', cols[phase]);
+      ctx.fillStyle = cols[phase];
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(names[phase], mx + Math.min(120, w*0.15), my + 26);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 14px "JetBrains Mono", monospace';
+      mats[phase].forEach((row, ri) => {
+        row.forEach((val, ci) => {
+          ctx.fillText(val, mx + Math.min(240, w*0.3)*(0.22 + ci*0.28), my + 68 + ri*28);
+        });
+      });
+    }
+
+    // Q2: 2D Homogeneous Coordinates (P(2,1) -> T, R, S)
+    function drawQ2(w, h, p, t) {
+      const cx = w * 0.34, cy = h * 0.56;
+      const u = Math.min(34, h / 11);
+      drawAxes(cx, cy, u * 5.2);
+
+      const stage = Math.floor(p * 3); // 0=T, 1=R, 2=S
+      const lp = (p * 3) % 1;
+      const e = Math.min(1, lp * 1.6);
+
+      const targets = [
+        { name: 'Translation (+3, +2)', x: 5, y: 3, col: '#38bdf8' },
+        { name: 'Rotation (90° CCW)', x: -1, y: 2, col: '#a78bfa' },
+        { name: 'Scaling (2, 3)', x: 4, y: 3, col: '#34d399' }
+      ];
+      const tgt = targets[stage];
+      const curX = 2 + (tgt.x - 2) * e;
+      const curY = 1 + (tgt.y - 1) * e;
+
+      // Original P(2,1)
+      ctx.beginPath(); ctx.arc(cx + 2*u, cy - 1*u, 6, 0, Math.PI*2);
+      ctx.fillStyle = '#fbbf24'; ctx.fill();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('P(2,1)', cx + 2*u + 10, cy - 1*u + 4);
+
+      // Dashed path
+      ctx.setLineDash([5,4]); ctx.strokeStyle = tgt.col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx + 2*u, cy - 1*u); ctx.lineTo(cx + curX*u, cy - curY*u); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Moving P'
+      ctx.beginPath(); ctx.arc(cx + curX*u, cy - curY*u, 7, 0, Math.PI*2);
+      ctx.fillStyle = tgt.col; ctx.fill();
+      ctx.fillText(`P'(${curX.toFixed(1)}, ${curY.toFixed(1)})`, cx + curX*u + 10, cy - curY*u - 6);
+
+      // Readout panel
+      const bx = w * 0.60, by = h * 0.24;
+      roundRect(bx, by, Math.min(265, w*0.35), 140, 14, '#0f172a', tgt.col);
+      ctx.fillStyle = tgt.col; ctx.font = '700 13px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+      ctx.fillText(tgt.name, bx + 16, by + 30);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px "JetBrains Mono", monospace';
+      ctx.fillText('Input:  [2, 1, 1]ᵀ', bx + 16, by + 65);
+      ctx.fillText(`Output: [${tgt.x}, ${tgt.y}, 1]ᵀ`, bx + 16, by + 95);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px Inter, sans-serif';
+      ctx.fillText('All 2D transforms use 3×3 matrices.', bx + 16, by + 122);
+    }
+
+    // Q3: 3D Wireframe Cube (4x4)
+    function drawQ3(w, h, p, t) {
+      const cx = w / 2, cy = h * 0.43;
+      const verts = [
+        [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+        [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]
+      ];
+      const edges = [
+        [0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]
+      ];
+      const ax = (q3Axis === 'x' || q3Axis === 'all') ? t * 0.9 : 0.35;
+      const ay = (q3Axis === 'y' || q3Axis === 'all') ? t * 1.1 : 0.55;
+      const az = (q3Axis === 'z' || q3Axis === 'all') ? t * 0.7 : 0;
+      const sc = 1 + Math.sin(t * 1.5) * 0.14;
+      const tx = Math.sin(t * 0.8) * 0.45;
+
+      const proj = verts.map(([x,y,z]) => {
+        x *= sc; y *= sc; z *= sc;
+        // Rx
+        let y1 = y*Math.cos(ax) - z*Math.sin(ax), z1 = y*Math.sin(ax) + z*Math.cos(ax);
+        y = y1; z = z1;
+        // Ry
+        let x2 = x*Math.cos(ay) + z*Math.sin(ay), z2 = -x*Math.sin(ay) + z*Math.cos(ay);
+        x = x2; z = z2;
+        // Rz
+        let x3 = x*Math.cos(az) - y*Math.sin(az), y3 = x*Math.sin(az) + y*Math.cos(az);
+        x = x3 + tx; y = y3;
+        const d = 4.2 / (4.2 + z);
+        return [cx + x * 95 * d, cy + y * 95 * d];
+      });
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      edges.forEach(([a,b]) => {
+        ctx.beginPath(); ctx.moveTo(proj[a][0], proj[a][1]); ctx.lineTo(proj[b][0], proj[b][1]); ctx.stroke();
+      });
+      proj.forEach(([x,y]) => {
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2);
+        ctx.fillStyle = '#a78bfa'; ctx.fill();
+      });
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Active Mode: ${q3Axis.toUpperCase()} Rotation • Live 3D Translation & Scaling`, cx, 36);
+    }
+
+    // Q4: Reflection & Shearing
+    function drawQ4(w, h, p, t) {
+      const cx = w / 2, cy = h * 0.44;
+      const sc = Math.min(w, h) * 0.14;
+      drawAxes(cx, cy, sc * 2.2);
+
+      const sq = [[0.3, -0.3], [1.4, -0.3], [1.4, -1.3], [0.3, -1.3]];
+      drawPoly(sq.map(([x,y]) => [cx + x*sc, cy + y*sc]), 'rgba(148,163,184,0.4)', 'rgba(148,163,184,0.08)');
+
+      const e = Math.sin(p * Math.PI * 2) * 0.5 + 0.5;
+      if (q4Mode === 'reflect') {
+        const sub = Math.floor(p * 3); // 0: X-axis, 1: Y-axis, 2: y=x
+        const names = ['Reflection about X-axis: (x, -y)', 'Reflection about Y-axis: (-x, y)', 'Reflection about line y = x: (y, x)'];
+        if (sub === 2) {
+          ctx.setLineDash([5,4]); ctx.strokeStyle = '#fbbf24';
+          ctx.beginPath(); ctx.moveTo(cx - sc*2, cy + sc*2); ctx.lineTo(cx + sc*2, cy - sc*2); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        const res = sq.map(([x,y]) => sub===0 ? [x,-y] : sub===1 ? [-x,y] : [-y,-x]);
+        drawPoly(res.map(([x,y]) => [cx + x*sc, cy + y*sc]), '#fb7185', 'rgba(251,113,133,0.2)');
+        ctx.fillStyle = '#fb7185'; ctx.font = '700 13px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillText(names[sub], cx, 36);
+      } else {
+        const k = e * 1.1;
+        const res = sq.map(([x,y]) => [x + k*(-y), y]);
+        drawPoly(res.map(([x,y]) => [cx + x*sc, cy + y*sc]), '#fbbf24', 'rgba(251,191,36,0.2)');
+        ctx.fillStyle = '#fbbf24'; ctx.font = '700 13px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`X-Shear: x' = x + ${k.toFixed(2)}y (Rectangle → Parallelogram)`, cx, 36);
+      }
+    }
+
+    // Q5: Composite Order Matters (T*R vs R*T)
+    function drawQ5(w, h, p, t) {
+      const half = w / 2;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(half, 24); ctx.lineTo(half, h - 85); ctx.stroke();
+
+      const u = Math.min(28, h / 12);
+      const drawPanel = (ox, title, col, mode) => {
+        const cy = h * 0.48;
+        drawAxes(ox, cy, u * 3.8);
+        ctx.fillStyle = col; ctx.font = '700 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillText(title, ox, 34);
+
+        const shape = [[0,0],[1.2,0],[1.2,-0.7],[0,-0.7]];
+        drawPoly(shape.map(([x,y]) => [ox+x*u, cy+y*u]), 'rgba(148,163,184,0.3)', null);
+
+        const ang = -Math.PI / 2 * Math.min(1, p * 2);
+        const tx = mode === 'TR' ? 2.2 * Math.max(0, (p - 0.5) * 2) : 2.2 * Math.min(1, p * 2);
+        const a2 = mode === 'TR' ? ang : -Math.PI / 2 * Math.max(0, (p - 0.5) * 2);
+
+        const pts = shape.map(([x,y]) => {
+          if (mode === 'TR') {
+            const rx = x*Math.cos(a2) - y*Math.sin(a2), ry = x*Math.sin(a2) + y*Math.cos(a2);
+            return [rx + tx, ry];
+          } else {
+            const sx = x + tx, sy = y;
+            return [sx*Math.cos(a2) - sy*Math.sin(a2), sx*Math.sin(a2) + sy*Math.cos(a2)];
+          }
+        });
+        drawPoly(pts.map(([x,y]) => [ox+x*u, cy+y*u]), col, col + '33');
+      };
+
+      drawPanel(half * 0.5, 'T · R  (Rotate THEN Translate)', '#38bdf8', 'TR');
+      drawPanel(half * 1.5, 'R · T  (Translate THEN Rotate)', '#fb7185', 'RT');
+    }
+
+    // Q6: Rotation About Arbitrary Point C(1,1)
+    function drawQ6(w, h, p, t) {
+      const cx = w * 0.42, cy = h * 0.54;
+      const u = Math.min(40, h / 9);
+      drawAxes(cx, cy, u * 4.2);
+
+      // Fixed point C(1,1)
+      ctx.beginPath(); ctx.arc(cx + 1*u, cy - 1*u, 6, 0, Math.PI*2);
+      ctx.fillStyle = '#fbbf24'; ctx.fill();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillText('C(1,1)', cx + 1*u + 10, cy - 1*u + 14);
+
+      const step = Math.min(2, Math.floor(p * 3));
+      const lp = (p * 3) % 1;
+      let px = 3, py = 1;
+      if (step === 0) { px = 3 - lp; py = 1 - lp; }
+      else if (step === 1) { const a = lp * Math.PI/2; px = 2*Math.cos(a); py = 2*Math.sin(a); }
+      else { px = lp; py = 2 + lp; }
+
+      ctx.beginPath(); ctx.arc(cx + px*u, cy - py*u, 8, 0, Math.PI*2);
+      ctx.fillStyle = '#38bdf8'; ctx.fill();
+
+      const labels = ['Step 1: Translate C → Origin T(-1,-1)', 'Step 2: Rotate by 90° R(90°)', 'Step 3: Translate Back T(1,1) ⇒ P\'(1,3)'];
+      ctx.fillStyle = '#38bdf8'; ctx.font = '700 13px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillText(labels[step], w / 2, 36);
+    }
+
+    // Q7: Reflection About Arbitrary Line y = x + 1
+    function drawQ7(w, h, p, t) {
+      const cx = w * 0.45, cy = h * 0.56;
+      const u = Math.min(42, h / 9);
+      drawAxes(cx, cy, u * 4);
+
+      // Line y = x + 1
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx - 3*u, cy + 2*u); ctx.lineTo(cx + 3*u, cy - 4*u); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillText('y = x + 1', cx + 2*u, cy - 3.2*u);
+
+      // P(2,1) and P'(0,3)
+      ctx.beginPath(); ctx.arc(cx + 2*u, cy - 1*u, 6, 0, Math.PI*2);
+      ctx.fillStyle = '#38bdf8'; ctx.fill(); ctx.fillText('P(2,1)', cx + 2*u + 10, cy - 1*u + 4);
+
+      const alpha = Math.min(1, p * 1.4);
+      ctx.setLineDash([5,4]); ctx.strokeStyle = '#34d399';
+      ctx.beginPath(); ctx.moveTo(cx + 2*u, cy - 1*u); ctx.lineTo(cx + (2-2*alpha)*u, cy - (1+2*alpha)*u); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath(); ctx.arc(cx + 0*u, cy - 3*u, 6, 0, Math.PI*2);
+      ctx.fillStyle = '#fb7185'; ctx.fill(); ctx.fillText("P'(0,3)", cx - 58, cy - 3*u);
+
+      // Midpoint (1,2)
+      ctx.beginPath(); ctx.arc(cx + 1*u, cy - 2*u, 4, 0, Math.PI*2);
+      ctx.fillStyle = '#34d399'; ctx.fill();
+      ctx.fillText('Mid(1,2)', cx + 1*u + 8, cy - 2*u + 14);
+    }
+
+    // Q8: Unit Square to Quadrilateral (Bilinear)
+    function drawQ8(w, h, p, t) {
+      const half = w / 2;
+      const uVal = 0.5 + 0.4 * Math.sin(t * 1.1);
+      const vVal = 0.5 + 0.4 * Math.cos(t * 0.9);
+
+      // Left: Unit Square
+      const s = 140, sx = half*0.5 - s/2, sy = h*0.44 - s/2;
+      roundRect(sx, sy, s, s, 4, 'rgba(56,189,248,0.08)', '#38bdf8');
+      ctx.beginPath(); ctx.arc(sx + uVal*s, sy + (1-vVal)*s, 6, 0, Math.PI*2);
+      ctx.fillStyle = '#fbbf24'; ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.font = '700 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`Unit Square (u=${uVal.toFixed(2)}, v=${vVal.toFixed(2)})`, half*0.5, sy - 16);
+
+      // Right: General Quadrilateral
+      const ox = half*1.5 - 100, oy = h*0.44 + 65;
+      const sc = 48;
+      const Q00=[0,0], Q10=[4,0], Q11=[3,2], Q01=[0,2];
+      const map = (u,v) => [
+        (1-u)*(1-v)*Q00[0] + u*(1-v)*Q10[0] + u*v*Q11[0] + (1-u)*v*Q01[0],
+        (1-u)*(1-v)*Q00[1] + u*(1-v)*Q10[1] + u*v*Q11[1] + (1-u)*v*Q01[1]
+      ];
+      drawPoly([Q00,Q10,Q11,Q01].map(([x,y]) => [ox+x*sc, oy-y*sc]), '#34d399', 'rgba(52,211,153,0.12)');
+      const [qx, qy] = map(uVal, vVal);
+      ctx.beginPath(); ctx.arc(ox + qx*sc, oy - qy*sc, 6, 0, Math.PI*2);
+      ctx.fillStyle = '#fbbf24'; ctx.fill();
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`Mapped Q(${qx.toFixed(2)}, ${qy.toFixed(2)})`, half*1.5, sy - 16);
+    }
+
+    // Q9: Homogeneous Coordinates & Vanishing Point
+    function drawQ9(w, h, p, t) {
+      const half = w / 2;
+      // Left: Ray hitting W=1 plane
+      const ox = half*0.2, oy = h*0.68;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + 260, oy - 190); ctx.stroke();
+      ctx.strokeStyle = '#34d399'; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(ox + 80, oy - 20); ctx.lineTo(ox + 80, oy - 180); ctx.stroke();
+      ctx.setLineDash([]);
+      [[80, -58, '(2,3,1)'], [160, -117, '(4,6,2)'], [240, -175, '(6,9,3)']].forEach(([dx, dy, lbl]) => {
+        ctx.beginPath(); ctx.arc(ox + dx, oy + dy, 5, 0, Math.PI*2);
+        ctx.fillStyle = '#fbbf24'; ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillText(lbl, ox + dx + 8, oy + dy + 4);
+      });
+      ctx.fillStyle = '#34d399'; ctx.fillText('Plane W = 1', ox + 45, oy - 188);
+
+      // Right: Parallel lines meeting at vanishing point (W=0)
+      const vx = half*1.5, vy = h*0.24;
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2;
+      [-120, -40, 40, 120].forEach(dx => {
+        ctx.beginPath(); ctx.moveTo(vx + dx, h*0.68); ctx.lineTo(vx, vy); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.arc(vx, vy, 7, 0, Math.PI*2);
+      ctx.fillStyle = '#fb7185'; ctx.fill();
+      ctx.fillStyle = '#fb7185'; ctx.font = '700 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillText('Vanishing Point (W = 0)', vx, vy - 14);
+    }
+
+    // Q10: Window-to-Viewport Transformation
+    function drawQ10(w, h, p, t) {
+      const ww = 160, wh = 100;
+      const wx = w*0.24 - ww/2, wy = h*0.42 - wh/2;
+      const vw = 220, vh = 130;
+      const vx = w*0.72 - vw/2, vy = h*0.42 - vh/2;
+
+      roundRect(wx, wy, ww, wh, 8, 'rgba(56,189,248,0.08)', '#38bdf8');
+      roundRect(vx, vy, vw, vh, 8, 'rgba(52,211,153,0.08)', '#34d399');
+
+      ctx.font = '700 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('WORLD WINDOW (0..100, 0..50)', wx + ww/2, wy - 12);
+      ctx.fillStyle = '#34d399'; ctx.fillText('SCREEN VIEWPORT (10..210, 20..120)', vx + vw/2, vy - 12);
+
+      const pxW = wx + 0.25*ww, pyW = wy + 0.8*wh;
+      const pxV = vx + 0.25*vw, pyV = vy + 0.8*vh;
+      ctx.beginPath(); ctx.arc(pxW, pyW, 6, 0, Math.PI*2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+      ctx.fillText('P(25,10)', pxW + 24, pyW - 8);
+      ctx.beginPath(); ctx.arc(pxV, pyV, 6, 0, Math.PI*2); ctx.fillStyle = '#fb7185'; ctx.fill();
+      ctx.fillText("P'(60,40)", pxV + 28, pyV - 8);
+
+      // Animated traveling dot
+      const mx = pxW + (pxV - pxW) * p;
+      const my = pyW + (pyV - pyW) * p;
+      ctx.setLineDash([6,4]); ctx.strokeStyle = 'rgba(251,191,36,0.45)';
+      ctx.beginPath(); ctx.moveTo(pxW, pyW); ctx.lineTo(pxV, pyV); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI*2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    }
+
+    // =========================================================================
+    //  MAIN LOOP
+    // =========================================================================
+    function animate(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      const s = scenes[currentSceneIdx];
+      if (isPlaying) {
+        sceneTime += dt * speed;
+        if (sceneTime >= s.duration) {
+          if (autoAdvanceToggle.checked) loadScene(currentSceneIdx + 1);
+          else sceneTime = 0;
+        }
+      }
+
+      const p = Math.max(0, Math.min(1, sceneTime / s.duration));
+      timelineFillEl.style.width = `${p * 100}%`;
+      timeCurrentEl.textContent = fmt(sceneTime);
+
+      const r = canvas.parentElement.getBoundingClientRect();
+      clearBg(r.width, r.height);
+      const t = ts / 1000;
+      switch (s.id) {
+        case 1: drawQ1(r.width, r.height, p, t); break;
+        case 2: drawQ2(r.width, r.height, p, t); break;
+        case 3: drawQ3(r.width, r.height, p, t); break;
+        case 4: drawQ4(r.width, r.height, p, t); break;
+        case 5: drawQ5(r.width, r.height, p, t); break;
+        case 6: drawQ6(r.width, r.height, p, t); break;
+        case 7: drawQ7(r.width, r.height, p, t); break;
+        case 8: drawQ8(r.width, r.height, p, t); break;
+        case 9: drawQ9(r.width, r.height, p, t); break;
+        case 10: drawQ10(r.width, r.height, p, t); break;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = () => {
+      resizeCanvas();
+      loadScene(0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

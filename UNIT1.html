@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Graphics — Animated Exam Explainer (Q1–Q10)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            stage: '#070b14',
+            panel: '#0f172a',
+            panelHover: '#1e293b',
+            accent: '#38bdf8',
+            emeraldGlow: '#34d399',
+            amberGlow: '#fbbf24',
+            roseGlow: '#fb7185',
+            violetGlow: '#a78bfa',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for dark theme */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .subtitle-glow {
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+    }
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(56, 189, 248, 0.45); }
+      50% { border-color: rgba(56, 189, 248, 0.9); }
+    }
+    .active-scene-btn {
+      animation: pulseBorder 2.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-stage text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-sky-500/30">
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-panel/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="toggleSidebarBtn" class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Toggle Scenes">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/20">
+          <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">
+            Computer Graphics — <span class="text-sky-400">Animated Exam Explainer</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">UNIT I (Q1–Q10) • Visual Exam Prep Video Player</p>
+        </div>
+      </div>
+
+      <!-- Quick Scene Counter & Auto-Advance -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <label class="hidden sm:flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700">
+          <input id="autoAdvanceToggle" type="checkbox" checked class="accent-sky-400 w-3.5 h-3.5 rounded" />
+          Auto-Advance
+        </label>
+        <div class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-mono text-sky-300">
+          <span id="sceneCounter">01 / 10</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-3.5rem)]">
+
+    <!-- Sidebar: Scene Selector -->
+    <aside id="sceneSidebar" class="hidden lg:flex flex-col w-full lg:w-72 xl:w-80 shrink-0 border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-panel/60 p-3 gap-1.5 max-h-[40vh] lg:max-h-[calc(100vh-3.5rem)] overflow-y-auto">
+      <div class="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+        <span>Playlist • 10 Topics</span>
+        <span class="text-sky-400 font-mono">10 Marks Each</span>
+      </div>
+      <div id="sceneList" class="flex flex-col gap-1.5">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+
+    <!-- Main Video Stage & Exam Notes -->
+    <main class="flex-1 flex flex-col min-w-0 p-3 sm:p-5 gap-4">
+
+      <!-- Stage Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span id="sceneBadge" class="inline-block text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-1">Scene 1</span>
+          <h2 id="sceneTitle" class="text-lg sm:text-2xl font-bold text-white leading-tight">Graphics System & DVST</h2>
+        </div>
+        <!-- Scene-specific interactive toggles injected here -->
+        <div id="sceneControls" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- Video Canvas Container -->
+      <div class="relative w-full aspect-[16/9] min-h-[280px] sm:min-h-[380px] max-h-[540px] rounded-2xl overflow-hidden border border-slate-700/80 bg-[#050912] shadow-2xl shadow-black/70">
+        <canvas id="stageCanvas"></canvas>
+
+        <!-- Subtitle Overlay (Hinglish Voiceover) -->
+        <div class="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-6 sm:right-6 flex justify-center pointer-events-none">
+          <div class="subtitle-glow max-w-3xl bg-slate-950/85 border border-slate-700/70 rounded-xl px-4 py-2 sm:px-5 sm:py-2.5 text-center">
+            <span class="text-[10px] font-mono uppercase tracking-widest text-amber-400 block mb-0.5">Hinglish Voiceover</span>
+            <p id="subtitleText" class="text-xs sm:text-sm md:text-[15px] text-slate-100 font-medium leading-snug"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Player Control Bar -->
+      <div class="rounded-2xl bg-panel border border-slate-800 p-3 sm:p-4 flex flex-col gap-3">
+        <!-- Progress Timeline Bar -->
+        <div class="flex items-center gap-3">
+          <span id="timeCurrent" class="text-xs font-mono text-slate-400 w-10 text-right">0:00</span>
+          <div id="timelineContainer" class="relative flex-1 h-2.5 bg-slate-800 rounded-full cursor-pointer group overflow-hidden">
+            <div id="timelineFill" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 rounded-full w-0 transition-all duration-75"></div>
+          </div>
+          <span id="timeTotal" class="text-xs font-mono text-slate-400 w-10">0:12</span>
+        </div>
+
+        <!-- Playback Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="prevBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition active:scale-95">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              <span class="hidden sm:inline">Prev</span>
+            </button>
+            <button id="playPauseBtn" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95 shadow-lg shadow-sky-500/25">
+              <svg id="playIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="pauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="playPauseText">Pause</span>
+            </button>
+            <button id="nextBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition active:scale-95">
+              <span class="hidden sm:inline">Next</span>
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+            <button id="replayBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Replay Scene">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Speed Controls -->
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-400 mr-1 hidden sm:inline">Speed:</span>
+            <button data-speed="0.5" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition">0.5x</button>
+            <button data-speed="1" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40 transition">1x</button>
+            <button data-speed="2" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition">2x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam-Ready English Notes & Dynamic Tables -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div class="xl:col-span-2 rounded-2xl bg-panel border border-slate-800 p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Exam-Ready English Key Points (10 Marks)
+            </h3>
+            <span class="text-[11px] font-mono text-slate-400">Underline bold keywords</span>
+          </div>
+          <ul id="examPoints" class="space-y-2 text-sm text-slate-200 leading-relaxed">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-panel border border-slate-800 p-4 sm:p-5 flex flex-col gap-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+            </svg>
+            Key Formulas / Live Table
+          </h3>
+          <div id="formulaBox" class="text-xs sm:text-sm font-mono bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 text-slate-200 space-y-2 overflow-x-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    //  DATA: 10 SCENES (Q1 - Q10)
+    // =========================================================================
+    const scenes = [
+      {
+        id: 1,
+        shortTitle: "Graphics System & DVST",
+        title: "Q1. Graphics System & Direct View Storage Tube (DVST)",
+        duration: 14,
+        subtitle: "Input Device se command CPU ko jaati hai -> Graphics Processor pixels calculate karta hai -> Frame Buffer mein store hota hai -> Monitor par show hota hai. DVST image ko charge pattern ke roop mein store rakhta hai!",
+        points: [
+          "<strong>Computer Graphics:</strong> Creation, storage, manipulation, and display of pictures using computers.",
+          "<strong>Applications:</strong> CAD, entertainment (games/movies), education & training, medical imaging (CT/MRI), charts, and GUI.",
+          "<strong>Graphics Display Processor:</strong> Specialized processor that generates shapes and reduces CPU workload.",
+          "<strong>Frame Buffer:</strong> Memory storing pixel color/intensity values read by the Display Controller.",
+          "<strong>DVST (Storage Tube):</strong> Uses a <strong>writing gun</strong> to store a charge pattern on the storage surface and a <strong>flood gun</strong> to light the phosphor screen without repeated refreshing."
+        ],
+        formulas: [
+          "Data Flow:\nInput → CPU → Graphics Processor → Frame Buffer → Display Controller → Monitor",
+          "DVST Advantage:\nLittle/no flicker, no continuous refresh.",
+          "DVST Limitation:\nHard to erase a small part; poor for animation."
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: "Raster vs Random Scan",
+        title: "Q2. Raster-Scan vs Random-Scan Display",
+        duration: 14,
+        subtitle: "Left side mein Raster Scan hai jo row-by-row poori screen scan karta hai (jaise notebook padhna). Right side mein Random Scan (Vector) sirf triangle aur square ki lines directly trace karta hai!",
+        points: [
+          "<strong>Raster-Scan Display:</strong> Image is a grid of pixels. Electron beam scans left-to-right, top-to-bottom.",
+          "<strong>Retrace:</strong> <strong>Horizontal retrace</strong> returns beam to next row; <strong>Vertical retrace</strong> returns beam to top-left.",
+          "<strong>Random-Scan (Vector) Display:</strong> Beam directly traces the lines from a <strong>display list</strong>.",
+          "<strong>Comparison:</strong> Raster suits complex/filled images (uses frame buffer); Random suits smooth line drawings (less jaggedness)."
+        ],
+        formulas: [
+          "Raster Scan  = Rows + Pixels + Frame Buffer",
+          "Random Scan  = Lines + Vectors + Display List",
+          "Memory Trick:\nRaster = Rows | Random = Routes"
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: "Pixels, Buffer & Resolution",
+        title: "Q3. Pixels, Frame Buffer, Refresh Rate & Resolution",
+        duration: 14,
+        subtitle: "Screen tiny squares yani pixels se bani hai. Ideal line ko nearest pixels par snap karna padta hai. Controls use karke dekho ki Resolution aur Bits per Pixel se memory kaise badhti hai!",
+        points: [
+          "<strong>Pixel:</strong> Smallest addressable picture element of a raster display.",
+          "<strong>Frame Buffer Memory:</strong> Depends on width (W), height (H), and bits per pixel (b).",
+          "<strong>Refresh Rate:</strong> Number of times screen refreshes per second, measured in <strong>Hertz (Hz)</strong>.",
+          "<strong>Resolution:</strong> Number of horizontal and vertical pixels (W × H). Higher resolution shows finer detail."
+        ],
+        formulas: [
+          "Memory (bits) = W × H × b",
+          "Memory (bytes) = (W × H × b) / 8",
+          "Refresh Time T = 1 / f"
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "DDA Line Algorithm",
+        title: "Q4. Digital Differential Analyzer (DDA) Line Algorithm",
+        duration: 14,
+        subtitle: "DDA line ko equal steps mein todta hai. (2,3) se (7,5) tak dx=5, dy=2, steps=5. Har step mein x mein +1 aur y mein +0.4 add karke round-off karke nearest pixel light up hota hai!",
+        points: [
+          "<strong>Definition:</strong> DDA generates a line by adding fixed floating-point increments to x and y coordinates.",
+          "<strong>Steps Calculation:</strong> Take the maximum of |dx| and |dy| so the line has no gaps.",
+          "<strong>Rounding:</strong> Since pixels have integer positions, calculated (x, y) values are rounded.",
+          "<strong>Limitation:</strong> Uses floating-point arithmetic and rounding, which may cause small cumulative errors."
+        ],
+        formulas: [
+          "dx = x2 - x1 = 7 - 2 = 5",
+          "dy = y2 - y1 = 5 - 3 = 2",
+          "steps = max(|dx|, |dy|) = 5",
+          "x_inc = 5/5 = 1,  y_inc = 2/5 = 0.4"
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: "Bresenham Line Algorithm",
+        title: "Q5. Bresenham’s Line-Drawing Algorithm",
+        duration: 14,
+        subtitle: "Bresenham sirf integer math use karta hai! Decision parameter p0 = 2dy - dx = 1 se start karo. Agar p < 0 toh East pixel choose karo, aur agar p >= 0 toh North-East pixel choose karo!",
+        points: [
+          "<strong>Basic Principle:</strong> Uses an integer decision parameter to choose between <strong>East (x+1, y)</strong> and <strong>North-East (x+1, y+1)</strong>.",
+          "<strong>Initial Parameter:</strong> For 0 ≤ m ≤ 1, <strong>p₀ = 2dy − dx</strong>.",
+          "<strong>If p < 0:</strong> Choose E (x+1, y), update <strong>p = p + 2dy</strong>.",
+          "<strong>If p ≥ 0:</strong> Choose NE (x+1, y+1), update <strong>p = p + 2dy − 2dx</strong>.",
+          "<strong>Advantage:</strong> Fast and avoids floating-point operations and rounding."
+        ],
+        formulas: [
+          "(0,0) → (5,3)  ⇒  dx = 5, dy = 3",
+          "p₀ = 2(3) - 5 = 1",
+          "p < 0  ⇒ E,  p += 6",
+          "p ≥ 0  ⇒ NE, p += 6 - 10 = -4"
+        ]
+      },
+      {
+        id: 6,
+        shortTitle: "Midpoint Circle (8-Way)",
+        title: "Q6. Midpoint Circle-Generation Algorithm (8-Way Symmetry)",
+        duration: 14,
+        subtitle: "Circle symmetric hota hai! Sirf pehla octant calculate karo (0,5) se start karke p0 = 1 - r = -4 ke saath. Baaki 7 points automatically mirror hokar poora circle bana dete hain!",
+        points: [
+          "<strong>Circle Equation:</strong> x² + y² = r² for a circle centered at origin (0,0).",
+          "<strong>8-Way Symmetry:</strong> Computing one octant (x ≤ y) automatically gives all 8 symmetric points.",
+          "<strong>Start Point:</strong> (x, y) = (0, r) with initial parameter <strong>p₀ = 1 − r</strong>.",
+          "<strong>If p < 0:</strong> Choose E, <strong>p = p + 2x + 3</strong>, then x = x + 1.",
+          "<strong>If p ≥ 0:</strong> Choose SE, <strong>p = p + 2(x − y) + 5</strong>, then x = x + 1, y = y − 1."
+        ],
+        formulas: [
+          "r = 5  ⇒  Start (0, 5), p₀ = 1 - 5 = -4",
+          "8 points:\n(±x, ±y)  and  (±y, ±x)"
+        ]
+      },
+      {
+        id: 7,
+        shortTitle: "Midpoint Ellipse (2 Regions)",
+        title: "Q7. Midpoint Ellipse Algorithm (Two Regions)",
+        duration: 14,
+        subtitle: "Ellipse ko 2 regions mein baante hain! Region 1 (Cyan) mein slope < 1 hai toh x step karte hain. Jaise hi 2b²x >= 2a²y hota hai, Region 2 (Amber) start hota hai aur y step karte hain!",
+        points: [
+          "<strong>Ellipse Equation:</strong> (x²/a²) + (y²/b²) = 1 with semi-axes a and b.",
+          "<strong>4-Way Symmetry:</strong> Symmetric about x and y axes: (±x, ±y).",
+          "<strong>Region 1 (|slope| < 1):</strong> Step in x while <strong>2b²x < 2a²y</strong>. Start at (0, b).",
+          "<strong>Region 2 (|slope| ≥ 1):</strong> Step in y until y < 0, using transition decision parameter p₂."
+        ],
+        formulas: [
+          "a = 5, b = 3 ⇒ a² = 25, b² = 9",
+          "p₁ = b² - a²b + a²/4 = -59.75",
+          "Switch when: 2b²x ≥ 2a²y",
+          "p₂ = b²(x+0.5)² + a²(y-1)² - a²b²"
+        ]
+      },
+      {
+        id: 8,
+        shortTitle: "Scan-Line Polygon Fill",
+        title: "Q8. Scan-Line Polygon Filling Algorithm",
+        duration: 14,
+        subtitle: "Ek horizontal scan line upar se neeche sweep karti hai. Jahan wo polygon ke edges ko kaat'ti hai, un intersections ko sort karke pairs ke beech pixels ko fill kar deti hai!",
+        points: [
+          "<strong>Working Principle:</strong> A horizontal scan line moves top-to-bottom across the polygon.",
+          "<strong>Intersections:</strong> Find all points where the scan line crosses polygon edges.",
+          "<strong>Sorting & Pairing:</strong> Sort intersections by x-coordinate and fill spans between odd-to-even pairs (e.g., x₁→x₂, x₃→x₄).",
+          "<strong>Edge Table (ET / AET):</strong> Stores edge slopes and y-limits to update intersections efficiently."
+        ],
+        formulas: [
+          "Step 1: Find y_min to y_max",
+          "Step 2: Intersect scan line with active edges",
+          "Step 3: Sort x intersections",
+          "Step 4: Fill [x₀..x₁], [x₂..x₃], ..."
+        ]
+      },
+      {
+        id: 9,
+        shortTitle: "Boundary vs Flood Fill",
+        title: "Q9. Boundary-Fill vs Flood-Fill (4 & 8 Connected)",
+        duration: 14,
+        subtitle: "Boundary-Fill boundary color tak rukta hai; Flood-Fill purane interior color ko replace karta hai. Toggle karke dekho ki 8-connected diagonal gaps se kaise cross ho sakta hai!",
+        points: [
+          "<strong>Boundary-Fill:</strong> Starts at a seed pixel and fills until a specified <strong>boundary color</strong> is hit.",
+          "<strong>Flood-Fill:</strong> Replaces all connected pixels matching a target <strong>old/interior color</strong> with a new color.",
+          "<strong>4-Connected:</strong> Checks North, South, East, West neighbors only.",
+          "<strong>8-Connected:</strong> Checks all 8 neighbors including diagonals (can fill tighter corners)."
+        ],
+        formulas: [
+          "4-Connected: (x±1, y), (x, y±1)",
+          "8-Connected: 4-Connected + (x±1, y±1)",
+          "Implementation: Queue (BFS) or Stack (DFS)"
+        ]
+      },
+      {
+        id: 10,
+        shortTitle: "Scan Conversion Summary",
+        title: "Q10. Scan Conversion Overview & Last-Minute Recap",
+        duration: 14,
+        subtitle: "Scan conversion ka matlab hai mathematical shapes (line, circle, polygon) ko screen ke discrete pixels mein convert karna. Yahan teeno ek saath animate ho rahe hain — exam ke liye best revision!",
+        points: [
+          "<strong>Scan Conversion (Rasterization):</strong> Converting continuous geometric primitives into discrete pixel coordinates in the frame buffer.",
+          "<strong>Lines:</strong> DDA (incremental float) and Bresenham (fast integer decision parameter).",
+          "<strong>Curves:</strong> Midpoint Circle (8-way symmetry) and Midpoint Ellipse (2 regions, 4-way symmetry).",
+          "<strong>Polygons:</strong> Scan-line filling (edge intersections) and seed fills (Boundary/Flood fill)."
+        ],
+        formulas: [
+          "DDA:  steps = max(|dx|, |dy|)",
+          "Bresenham:  p₀ = 2dy - dx",
+          "Circle:  p₀ = 1 - r  (8-way)",
+          "Ellipse:  2b²x < 2a²y (R1 → R2)"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    //  STATE & DOM
+    // =========================================================================
+    let currentSceneIdx = 0;
+    let isPlaying = true;
+    let speed = 1;
+    let sceneTime = 0; // seconds into current scene
+    let lastTimestamp = null;
+
+    // Interactive scene options
+    let q1Mode = 'block'; // 'block' | 'dvst'
+    let q3W = 640, q3H = 480, q3B = 8, q3Hz = 60;
+    let q9Conn = 4; // 4 | 8
+
+    // Precompute BFS waves for Scene 9
+    const GRID_SIZE = 11;
+    let bfs4Order = [];
+    let bfs8Order = [];
+    function initFillGrids() {
+      const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+      // Draw a hollow diamond-like boundary (value 1)
+      for (let i = 0; i < GRID_SIZE; i++) {
+        for (let j = 0; j < GRID_SIZE; j++) {
+          const d = Math.abs(i - 5) + Math.abs(j - 5);
+          if (d === 4) grid[i][j] = 1;
+        }
+      }
+      // Run BFS from (5,5)
+      const runBfs = (dirs) => {
+        const visited = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+        const q = [[5, 5]];
+        visited[5][5] = true;
+        const order = [];
+        while (q.length) {
+          const [r, c] = q.shift();
+          order.push([r, c]);
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && !visited[nr][nc] && grid[nr][nc] !== 1) {
+              visited[nr][nc] = true;
+              q.push([nr, nc]);
+            }
+          }
+        }
+        return order;
+      };
+      bfs4Order = runBfs([[-1,0],[1,0],[0,-1],[0,1]]);
+      bfs8Order = runBfs([[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]]);
+    }
+    initFillGrids();
+
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const sceneListEl = document.getElementById('sceneList');
+    const sceneBadgeEl = document.getElementById('sceneBadge');
+    const sceneTitleEl = document.getElementById('sceneTitle');
+    const sceneCounterEl = document.getElementById('sceneCounter');
+    const subtitleTextEl = document.getElementById('subtitleText');
+    const examPointsEl = document.getElementById('examPoints');
+    const formulaBoxEl = document.getElementById('formulaBox');
+    const sceneControlsEl = document.getElementById('sceneControls');
+    const timelineFillEl = document.getElementById('timelineFill');
+    const timelineContainerEl = document.getElementById('timelineContainer');
+    const timeCurrentEl = document.getElementById('timeCurrent');
+    const timeTotalEl = document.getElementById('timeTotal');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const playPauseText = document.getElementById('playPauseText');
+    const autoAdvanceToggle = document.getElementById('autoAdvanceToggle');
+    const sidebarEl = document.getElementById('sceneSidebar');
+
+    // =========================================================================
+    //  RESIZE CANVAS (DPR AWARE)
+    // =========================================================================
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(200, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // =========================================================================
+    //  UI BUILDERS
+    // =========================================================================
+    function renderSidebar() {
+      sceneListEl.innerHTML = '';
+      scenes.forEach((s, idx) => {
+        const active = idx === currentSceneIdx;
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center gap-3 ${
+          active
+            ? 'bg-sky-500/15 border-sky-400/70 text-white active-scene-btn'
+            : 'bg-slate-900/50 border-slate-800 text-slate-300 hover:bg-slate-800/80 hover:border-slate-700'
+        }`;
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg text-[11px] font-mono font-bold flex items-center justify-center shrink-0 ${
+            active ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-400'
+          }">${s.id}</span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold truncate">${s.shortTitle}</div>
+            <div class="text-[10px] text-slate-400 font-mono">0:${String(s.duration).padStart(2,'0')} • Q${s.id}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          loadScene(idx);
+          if (window.innerWidth < 1024) sidebarEl.classList.add('hidden');
+        });
+        sceneListEl.appendChild(btn);
+      });
+    }
+
+    function renderSceneControls() {
+      sceneControlsEl.innerHTML = '';
+      const id = scenes[currentSceneIdx].id;
+      if (id === 1) {
+        sceneControlsEl.innerHTML = `
+          <button id="q1BlockBtn" class="px-3 py-1 rounded-lg text-xs font-medium border transition ${q1Mode==='block'?'bg-sky-500/20 border-sky-400 text-sky-300':'bg-slate-800 border-slate-700 text-slate-300'}">Block Diagram</button>
+          <button id="q1DvstBtn" class="px-3 py-1 rounded-lg text-xs font-medium border transition ${q1Mode==='dvst'?'bg-emerald-500/20 border-emerald-400 text-emerald-300':'bg-slate-800 border-slate-700 text-slate-300'}">DVST Tube</button>
+        `;
+        document.getElementById('q1BlockBtn').onclick = () => { q1Mode = 'block'; renderSceneControls(); };
+        document.getElementById('q1DvstBtn').onclick = () => { q1Mode = 'dvst'; renderSceneControls(); };
+      } else if (id === 3) {
+        sceneControlsEl.innerHTML = `
+          <select id="q3Res" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200">
+            <option value="640x480" ${q3W===640?'selected':''}>640×480</option>
+            <option value="1280x720" ${q3W===1280?'selected':''}>1280×720</option>
+            <option value="1920x1080" ${q3W===1920?'selected':''}>1920×1080</option>
+          </select>
+          <select id="q3Bpp" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200">
+            <option value="8" ${q3B===8?'selected':''}>8 bpp</option>
+            <option value="16" ${q3B===16?'selected':''}>16 bpp</option>
+            <option value="24" ${q3B===24?'selected':''}>24 bpp</option>
+          </select>
+          <select id="q3Refresh" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200">
+            <option value="30" ${q3Hz===30?'selected':''}>30 Hz</option>
+            <option value="60" ${q3Hz===60?'selected':''}>60 Hz</option>
+            <option value="120" ${q3Hz===120?'selected':''}>120 Hz</option>
+          </select>
+        `;
+        document.getElementById('q3Res').onchange = (e) => {
+          const [w,h] = e.target.value.split('x').map(Number);
+          q3W = w; q3H = h;
+        };
+        document.getElementById('q3Bpp').onchange = (e) => { q3B = Number(e.target.value); };
+        document.getElementById('q3Refresh').onchange = (e) => { q3Hz = Number(e.target.value); };
+      } else if (id === 9) {
+        sceneControlsEl.innerHTML = `
+          <button id="q9FourBtn" class="px-3 py-1 rounded-lg text-xs font-medium border transition ${q9Conn===4?'bg-sky-500/20 border-sky-400 text-sky-300':'bg-slate-800 border-slate-700 text-slate-300'}">4-Connected</button>
+          <button id="q9EightBtn" class="px-3 py-1 rounded-lg text-xs font-medium border transition ${q9Conn===8?'bg-violet-500/20 border-violet-400 text-violet-300':'bg-slate-800 border-slate-700 text-slate-300'}">8-Connected</button>
+        `;
+        document.getElementById('q9FourBtn').onclick = () => { q9Conn = 4; sceneTime = 0; renderSceneControls(); };
+        document.getElementById('q9EightBtn').onclick = () => { q9Conn = 8; sceneTime = 0; renderSceneControls(); };
+      }
+    }
+
+    function loadScene(idx) {
+      currentSceneIdx = (idx + scenes.length) % scenes.length;
+      sceneTime = 0;
+      const s = scenes[currentSceneIdx];
+      sceneBadgeEl.textContent = `Scene ${s.id} of ${scenes.length}`;
+      sceneTitleEl.textContent = s.title;
+      sceneCounterEl.textContent = `${String(s.id).padStart(2,'0')} / ${scenes.length}`;
+      subtitleTextEl.textContent = s.subtitle;
+      timeTotalEl.textContent = `0:${String(s.duration).padStart(2,'0')}`;
+
+      examPointsEl.innerHTML = s.points.map(p =>
+        `<li class="flex items-start gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span><span>${p}</span></li>`
+      ).join('');
+
+      formulaBoxEl.innerHTML = s.formulas.map(f =>
+        `<div class="whitespace-pre-wrap border-b border-slate-800/80 last:border-b-0 pb-2 last:pb-0">${f}</div>`
+      ).join('');
+
+      renderSidebar();
+      renderSceneControls();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updatePlayBtnUI() {
+      playIcon.classList.toggle('hidden', isPlaying);
+      pauseIcon.classList.toggle('hidden', !isPlaying);
+      playPauseText.textContent = isPlaying ? 'Pause' : 'Play';
+    }
+
+    // Event Listeners
+    playPauseBtn.addEventListener('click', () => { isPlaying = !isPlaying; updatePlayBtnUI(); });
+    document.getElementById('prevBtn').addEventListener('click', () => loadScene(currentSceneIdx - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => loadScene(currentSceneIdx + 1));
+    document.getElementById('replayBtn').addEventListener('click', () => { sceneTime = 0; isPlaying = true; updatePlayBtnUI(); });
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => sidebarEl.classList.toggle('hidden'));
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        speed = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        });
+        btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40 transition';
+      });
+    });
+
+    timelineContainerEl.addEventListener('click', (e) => {
+      const rect = timelineContainerEl.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      sceneTime = pct * scenes[currentSceneIdx].duration;
+    });
+
+    // =========================================================================
+    //  CANVAS DRAWING HELPERS
+    // =========================================================================
+    function clearBg(w, h) {
+      ctx.fillStyle = '#050912';
+      ctx.fillRect(0, 0, w, h);
+      // Subtle grid background
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+      ctx.lineWidth = 1;
+      const step = 32;
+      ctx.beginPath();
+      for (let x = 0; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = 0; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      ctx.stroke();
+    }
+
+    function roundRect(x, y, w, h, r, fill, stroke, lineWidth = 1.5) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+    }
+
+    function drawArrow(x1, y1, x2, y2, color = '#475569') {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 8 * Math.cos(angle - 0.4), y2 - 8 * Math.sin(angle - 0.4));
+      ctx.lineTo(x2 - 8 * Math.cos(angle + 0.4), y2 - 8 * Math.sin(angle + 0.4));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // =========================================================================
+    //  SCENE RENDERERS (1 - 10)
+    // =========================================================================
+
+    // SCENE 1: Graphics System & DVST
+    function drawScene1(w, h, p, t) {
+      if (q1Mode === 'block') {
+        const labels = ["Input\nDevices", "CPU", "Graphics\nProcessor", "Frame\nBuffer", "Display\nController", "Monitor"];
+        const colors = ["#38bdf8", "#818cf8", "#a78bfa", "#34d399", "#fbbf24", "#fb7185"];
+        const boxW = Math.min(115, w * 0.13);
+        const boxH = 68;
+        const gap = Math.max(16, (w - boxW * 6 - 60) / 5);
+        const startX = (w - (boxW * 6 + gap * 5)) / 2;
+        const cy = h * 0.40 - boxH / 2;
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('COMPUTER GRAPHICS SYSTEM — DATA FLOW DIAGRAM', w / 2, cy - 36);
+
+        // Draw arrows & moving packets
+        for (let i = 0; i < 5; i++) {
+          const x1 = startX + i * (boxW + gap) + boxW;
+          const x2 = x1 + gap;
+          drawArrow(x1, cy + boxH / 2, x2, cy + boxH / 2, '#334155');
+          const pkt = ((t * 1.4 - i * 0.35) % 1 + 1) % 1;
+          const px = x1 + (x2 - x1) * pkt;
+          ctx.beginPath();
+          ctx.arc(px, cy + boxH / 2, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = colors[i];
+          ctx.shadowColor = colors[i];
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        // Draw boxes
+        labels.forEach((lbl, i) => {
+          const x = startX + i * (boxW + gap);
+          const pulse = Math.sin(t * 3 - i * 0.8) * 0.5 + 0.5;
+          roundRect(x, cy, boxW, boxH, 12, '#0f172a', colors[i], 1.5 + pulse);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '600 12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          const lines = lbl.split('\n');
+          lines.forEach((line, li) => {
+            ctx.fillText(line, x + boxW / 2, cy + boxH / 2 + (lines.length === 1 ? 4 : (li === 0 ? -4 : 13)));
+          });
+        });
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px Inter, sans-serif';
+        ctx.fillText('Tip: Click "DVST Tube" button above to inspect the Storage Tube display.', w / 2, cy + boxH + 46);
+      } else {
+        // DVST Diagram
+        const cx = w / 2, cy = h * 0.43;
+        ctx.fillStyle = '#34d399';
+        ctx.font = '600 13px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('DIRECT VIEW STORAGE TUBE (DVST)', cx, cy - 115);
+
+        // Tube body
+        roundRect(cx - 210, cy - 85, 420, 170, 26, '#0b1220', '#334155', 2);
+
+        // Writing gun
+        roundRect(cx - 190, cy - 55, 68, 28, 6, '#1e293b', '#38bdf8', 1.5);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.fillText('Writing Gun', cx - 156, cy - 37);
+
+        // Flood gun
+        roundRect(cx - 190, cy + 25, 68, 28, 6, '#1e293b', '#fbbf24', 1.5);
+        ctx.fillText('Flood Gun', cx - 156, cy + 43);
+
+        // Storage grid & Phosphor screen
+        roundRect(cx + 60, cy - 72, 18, 144, 4, '#0f2922', '#34d399', 2);
+        roundRect(cx + 125, cy - 72, 16, 144, 4, '#112a1c', '#4ade80', 2);
+        ctx.fillStyle = '#34d399';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillText('Storage', cx + 69, cy + 88);
+        ctx.fillText('Phosphor', cx + 133, cy + 88);
+
+        // Electrons from writing gun
+        for (let i = 0; i < 6; i++) {
+          const ep = (t * 0.9 + i * 0.16) % 1;
+          const ex = cx - 122 + ep * 182;
+          const ey = cy - 41 + Math.sin(ep * Math.PI) * 18;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+        }
+        // Electrons from flood gun
+        for (let i = -2; i <= 2; i++) {
+          const ep = (t * 1.1 + i * 0.12) % 1;
+          const ex = cx - 122 + ep * 247;
+          const ey = cy + 39 + i * 16 * ep;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+        }
+        ctx.fillStyle = '#4ade80';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText('Image stored as charge\nNo flicker!', cx + 172, cy);
+      }
+    }
+
+    // SCENE 2: Raster-Scan vs Random-Scan
+    function drawScene2(w, h, p, t) {
+      const half = w / 2;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(half, 24); ctx.lineTo(half, h - 85); ctx.stroke();
+
+      // LEFT: Raster-Scan
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('RASTER-SCAN DISPLAY (Pixels)', half * 0.5, 34);
+
+      const boxSize = Math.min(half - 64, h - 165);
+      const rx = (half - boxSize) / 2, ry = 55;
+      roundRect(rx, ry, boxSize, boxSize, 12, '#0b1220', '#1e293b', 2);
+
+      const rows = 8, cols = 8;
+      const cell = boxSize / cols;
+      const totalCells = rows * cols;
+      const curIdx = Math.floor(((t * 0.25) % 1) * totalCells);
+      const curR = Math.floor(curIdx / cols), curC = curIdx % cols;
+
+      // Pixel grid
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const isLit = (r < curR) || (r === curR && c <= curC);
+          const isHead = r === curR && c === curC;
+          const isShape = (r >= 2 && r <= 5 && c >= 2 && c <= 5 && (r === 2 || r === 5 || c === 2 || c === 5));
+          ctx.fillStyle = isHead
+            ? '#38bdf8'
+            : (isLit && isShape ? 'rgba(56, 189, 248, 0.7)' : isLit ? 'rgba(56,189,248,0.08)' : 'rgba(30,41,59,0.2)');
+          ctx.fillRect(rx + c * cell + 3, ry + r * cell + 3, cell - 6, cell - 6);
+        }
+      }
+      // Horizontal retrace dashed line
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+      ctx.beginPath();
+      ctx.moveTo(rx + curC * cell + cell / 2, ry + curR * cell + cell / 2);
+      ctx.lineTo(rx + cell / 2, ry + Math.min(rows - 1, curR + 1) * cell + cell / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // RIGHT: Random-Scan (Vector)
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('RANDOM-SCAN DISPLAY (Vectors)', half + half * 0.5, 34);
+      const vx = half + (half - boxSize) / 2, vy = 55;
+      roundRect(vx, vy, boxSize, boxSize, 12, '#0b1220', '#1e293b', 2);
+
+      // Triangle vertices
+      const pts = [
+        [vx + boxSize * 0.5, vy + boxSize * 0.18],
+        [vx + boxSize * 0.82, vy + boxSize * 0.78],
+        [vx + boxSize * 0.18, vy + boxSize * 0.78],
+        [vx + boxSize * 0.5, vy + boxSize * 0.18]
+      ];
+      const segProgress = ((t * 0.7) % 3);
+      const segIdx = Math.floor(segProgress);
+      const segFrac = segProgress - segIdx;
+
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 0; i < segIdx; i++) ctx.lineTo(pts[i + 1][0], pts[i + 1][1]);
+      const bx = pts[segIdx][0] + (pts[segIdx + 1][0] - pts[segIdx][0]) * segFrac;
+      const by = pts[segIdx][1] + (pts[segIdx + 1][1] - pts[segIdx][1]) * segFrac;
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Glowing vector beam head
+      ctx.beginPath();
+      ctx.arc(bx, by, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+    }
+
+    // SCENE 3: Pixels, Frame Buffer, Refresh Rate & Resolution
+    function drawScene3(w, h, p, t) {
+      const gridN = 8;
+      const cell = Math.min(36, (h - 175) / gridN);
+      const gW = gridN * cell;
+      const gx = w * 0.18;
+      const gy = (h - 90 - gW) / 2;
+
+      // Pixel grid with snapped line
+      for (let r = 0; r < gridN; r++) {
+        for (let c = 0; c < gridN; c++) {
+          ctx.fillStyle = 'rgba(30,41,59,0.5)';
+          ctx.fillRect(gx + c * cell + 1, gy + r * cell + 1, cell - 2, cell - 2);
+        }
+      }
+      const linePixels = [[1,6],[2,5],[3,4],[4,4],[5,3],[6,2]];
+      const count = Math.min(linePixels.length, Math.floor(p * (linePixels.length + 1)) + 1);
+      for (let i = 0; i < count; i++) {
+        const [c, r] = linePixels[i];
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.fillRect(gx + c * cell + 2, gy + r * cell + 2, cell - 4, cell - 4);
+      }
+      // Ideal line overlay
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(gx + 1.5 * cell, gy + 6.5 * cell);
+      ctx.lineTo(gx + 6.5 * cell, gy + 2.5 * cell);
+      ctx.stroke();
+
+      // Single point highlight
+      ctx.fillStyle = '#fb7185';
+      ctx.fillRect(gx + 1 * cell + 2, gy + 1 * cell + 2, cell - 4, cell - 4);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Point (1,1)', gx + 1.5 * cell, gy - 8);
+      ctx.fillText('Snapped Line', gx + gW / 2, gy + gW + 18);
+
+      // Right side live calculator cards
+      const cx = w * 0.56;
+      const bits = q3W * q3H * q3B;
+      const mb = (bits / 8 / (1024 * 1024)).toFixed(2);
+      const refreshMs = (1000 / q3Hz).toFixed(1);
+
+      const cards = [
+        { title: 'RESOLUTION (W × H)', val: `${q3W} × ${q3H}`, sub: `${(q3W * q3H).toLocaleString()} pixels`, col: '#38bdf8' },
+        { title: 'FRAME BUFFER MEMORY', val: `${mb} MiB`, sub: `${bits.toLocaleString()} bits @ ${q3B} bpp`, col: '#34d399' },
+        { title: 'REFRESH RATE', val: `${q3Hz} Hz`, sub: `1 refresh ≈ ${refreshMs} ms`, col: '#fbbf24' }
+      ];
+      cards.forEach((cd, i) => {
+        const y = gy + i * 90;
+        roundRect(cx, y, Math.min(280, w * 0.36), 76, 12, '#0f172a', cd.col, 1.5);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(cd.title, cx + 14, y + 22);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 20px "JetBrains Mono", monospace';
+        ctx.fillText(cd.val, cx + 14, y + 48);
+        ctx.fillStyle = cd.col;
+        ctx.font = '11px Inter, sans-serif';
+        ctx.fillText(cd.sub, cx + 14, y + 66);
+      });
+    }
+
+    // SCENE 4: DDA Line-Drawing Algorithm (2,3) -> (7,5)
+    function drawScene4(w, h, p, t) {
+      const steps = [
+        { k:0, x:2, y:3.0, rx:2, ry:3 },
+        { k:1, x:3, y:3.4, rx:3, ry:3 },
+        { k:2, x:4, y:3.8, rx:4, ry:4 },
+        { k:3, x:5, y:4.2, rx:5, ry:4 },
+        { k:4, x:6, y:4.6, rx:6, ry:5 },
+        { k:5, x:7, y:5.0, rx:7, ry:5 }
+      ];
+      const activeIdx = Math.min(steps.length - 1, Math.floor(p * steps.length));
+      const cell = Math.min(34, (h - 170) / 7);
+      const gx = w * 0.14, gy = h * 0.18;
+
+      // Grid 0..8 x 0..6
+      for (let x = 0; x <= 8; x++) {
+        for (let y = 0; y <= 6; y++) {
+          ctx.fillStyle = 'rgba(30,41,59,0.45)';
+          ctx.fillRect(gx + x * cell + 1, gy + (6 - y) * cell + 1, cell - 2, cell - 2);
+        }
+      }
+      // Ideal line
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(gx + 2.5 * cell, gy + (6 - 3 + 0.5) * cell);
+      ctx.lineTo(gx + 7.5 * cell, gy + (6 - 5 + 0.5) * cell);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = 0; i <= activeIdx; i++) {
+        const s = steps[i];
+        ctx.fillStyle = i === activeIdx ? '#38bdf8' : 'rgba(56,189,248,0.55)';
+        ctx.fillRect(gx + s.rx * cell + 3, gy + (6 - s.ry) * cell + 3, cell - 6, cell - 6);
+        // Floating point dot
+        ctx.beginPath();
+        ctx.arc(gx + (s.x + 0.5) * cell, gy + (6 - s.y + 0.5) * cell, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+      }
+
+      // Live Step Table on Right
+      const tx = w * 0.58, ty = gy;
+      roundRect(tx, ty, Math.min(290, w * 0.36), 215, 12, '#0f172a', '#334155', 1.5);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('DDA STEP TABLE  (x_inc=1, y_inc=0.4)', tx + 14, ty + 24);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillText('k    x      y      Plot', tx + 14, ty + 48);
+      steps.forEach((s, i) => {
+        const rowY = ty + 72 + i * 24;
+        if (i === activeIdx) {
+          ctx.fillStyle = 'rgba(56,189,248,0.18)';
+          ctx.fillRect(tx + 8, rowY - 14, Math.min(274, w * 0.36 - 16), 20);
+        }
+        ctx.fillStyle = i <= activeIdx ? '#f8fafc' : '#475569';
+        ctx.fillText(`${s.k}    ${s.x}    ${s.y.toFixed(1)}    (${s.rx}, ${s.ry})`, tx + 14, rowY);
+      });
+    }
+
+    // SCENE 5: Bresenham's Line Algorithm (0,0) -> (5,3)
+    function drawScene5(w, h, p, t) {
+      const data = [
+        { x:0, y:0, p:1,  choice:'NE', nx:1, ny:1, np:-3 },
+        { x:1, y:1, p:-3, choice:'E',  nx:2, ny:1, np:3  },
+        { x:2, y:1, p:3,  choice:'NE', nx:3, ny:2, np:-1 },
+        { x:3, y:2, p:-1, choice:'E',  nx:4, ny:2, np:5  },
+        { x:4, y:2, p:5,  choice:'NE', nx:5, ny:3, np:1  }
+      ];
+      const activeIdx = Math.min(data.length - 1, Math.floor(p * data.length));
+      const cur = data[activeIdx];
+      const cell = Math.min(40, (h - 170) / 5);
+      const gx = w * 0.16, gy = h * 0.22;
+
+      for (let x = 0; x <= 6; x++) {
+        for (let y = 0; y <= 4; y++) {
+          ctx.fillStyle = 'rgba(30,41,59,0.45)';
+          ctx.fillRect(gx + x * cell + 1, gy + (4 - y) * cell + 1, cell - 2, cell - 2);
+        }
+      }
+      // Highlight chosen path so far
+      ctx.fillStyle = 'rgba(52,211,153,0.65)';
+      ctx.fillRect(gx + 3, gy + 4 * cell + 3, cell - 6, cell - 6);
+      for (let i = 0; i < activeIdx; i++) {
+        ctx.fillRect(gx + data[i].nx * cell + 3, gy + (4 - data[i].ny) * cell + 3, cell - 6, cell - 6);
+      }
+
+      // Candidate E and NE
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+      ctx.strokeRect(gx + (cur.x + 1) * cell + 2, gy + (4 - cur.y) * cell + 2, cell - 4, cell - 4);
+      ctx.strokeRect(gx + (cur.x + 1) * cell + 2, gy + (4 - (cur.y + 1)) * cell + 2, cell - 4, cell - 4);
+
+      // Chosen pixel glow
+      ctx.fillStyle = '#34d399';
+      ctx.fillRect(gx + cur.nx * cell + 4, gy + (4 - cur.ny) * cell + 4, cell - 8, cell - 8);
+
+      // Info Box
+      const bx = w * 0.57, by = gy;
+      roundRect(bx, by, Math.min(290, w * 0.37), 165, 12, '#0f172a', '#34d399', 1.5);
+      ctx.fillStyle = '#34d399';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`DECISION STEP ${activeIdx + 1}`, bx + 16, by + 28);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '13px "JetBrains Mono", monospace';
+      ctx.fillText(`Current: (${cur.x}, ${cur.y})`, bx + 16, by + 58);
+      ctx.fillText(`p = ${cur.p}  (${cur.p < 0 ? 'p < 0' : 'p ≥ 0'})`, bx + 16, by + 84);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`Chosen: ${cur.choice} → (${cur.nx}, ${cur.ny})`, bx + 16, by + 112);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`Next p = ${cur.np}`, bx + 16, by + 140);
+    }
+
+    // SCENE 6: Midpoint Circle (r=5, 8-Way Symmetry)
+    function drawScene6(w, h, p, t) {
+      const oct = [[0,5],[1,5],[2,5],[3,4]];
+      const count = Math.min(oct.length, Math.floor(p * (oct.length + 0.5)) + 1);
+      const cell = Math.min(24, (h - 140) / 13);
+      const cx = w / 2, cy = h * 0.43;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+      ctx.lineWidth = 1;
+      for (let i = -6; i <= 6; i++) {
+        ctx.beginPath(); ctx.moveTo(cx + i * cell, cy - 6 * cell); ctx.lineTo(cx + i * cell, cy + 6 * cell); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - 6 * cell, cy + i * cell); ctx.lineTo(cx + 6 * cell, cy + i * cell); ctx.stroke();
+      }
+
+      // Reference circle
+      ctx.strokeStyle = 'rgba(56,189,248,0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, 5 * cell, 0, Math.PI * 2); ctx.stroke();
+
+      for (let i = 0; i < count; i++) {
+        const [x, y] = oct[i];
+        const sym = [[x,y],[-x,y],[x,-y],[-x,-y],[y,x],[-y,x],[y,-x],[-y,-x]];
+        sym.forEach(([sx, sy], si) => {
+          ctx.fillStyle = si === 0 ? '#38bdf8' : 'rgba(167,139,250,0.85)';
+          ctx.fillRect(cx + sx * cell - cell * 0.4, cy - sy * cell - cell * 0.4, cell * 0.8, cell * 0.8);
+        });
+      }
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('Blue: Calculated Octant 1', 24, 34);
+      ctx.fillStyle = '#a78bfa';
+      ctx.fillText('Violet: 7 Mirrored Octants', 24, 54);
+    }
+
+    // SCENE 7: Midpoint Ellipse (a=5, b=3, Two Regions)
+    function drawScene7(w, h, p, t) {
+      const r1 = [[0,3],[1,3],[2,3],[3,2]];
+      const r2 = [[4,2],[5,1],[5,0]];
+      const all = r1.map(pt => ({ pt, reg:1 })).concat(r2.map(pt => ({ pt, reg:2 })));
+      const count = Math.min(all.length, Math.floor(p * (all.length + 0.5)) + 1);
+      const cell = Math.min(28, (h - 150) / 9);
+      const cx = w / 2, cy = h * 0.43;
+
+      // Reference ellipse
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(cx, cy, 5 * cell, 3 * cell, 0, 0, Math.PI * 2); ctx.stroke();
+
+      for (let i = 0; i < count; i++) {
+        const { pt: [x, y], reg } = all[i];
+        const col = reg === 1 ? '#38bdf8' : '#fbbf24';
+        [[x,y],[-x,y],[x,-y],[-x,-y]].forEach(([sx, sy]) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(cx + sx * cell - cell * 0.38, cy - sy * cell - cell * 0.38, cell * 0.76, cell * 0.76);
+        });
+      }
+
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('Region 1: 2b²x < 2a²y (step x)', 24, 34);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('Region 2: 2b²x ≥ 2a²y (step y)', 24, 54);
+    }
+
+    // SCENE 8: Scan-Line Polygon Fill
+    function drawScene8(w, h, p, t) {
+      const cx = w / 2, cy = h * 0.42;
+      const s = Math.min(130, h * 0.28);
+      const poly = [
+        [cx - s, cy - s * 0.6],
+        [cx, cy + s * 0.05],
+        [cx + s * 0.9, cy - s * 0.7],
+        [cx + s * 0.7, cy + s * 0.85],
+        [cx - s * 0.85, cy + s * 0.8]
+      ];
+      const yMin = cy - s * 0.7, yMax = cy + s * 0.85;
+      const scanY = yMin + p * (yMax - yMin);
+
+      // Filled spans above scanY
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+      for (let y = yMin; y <= scanY; y += 3) {
+        const xs = [];
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i], b = poly[(i + 1) % poly.length];
+          if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) {
+            xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+          }
+        }
+        xs.sort((u, v) => u - v);
+        for (let k = 0; k + 1 < xs.length; k += 2) {
+          ctx.fillRect(xs[k], y, xs[k + 1] - xs[k], 3);
+        }
+      }
+
+      // Polygon outline
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      poly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      ctx.closePath();
+      ctx.stroke();
+
+      // Active scan line
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx - s * 1.4, scanY); ctx.lineTo(cx + s * 1.4, scanY); ctx.stroke();
+
+      // Current intersection dots
+      const curXs = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        if ((a[1] <= scanY && b[1] > scanY) || (b[1] <= scanY && a[1] > scanY)) {
+          curXs.push(a[0] + (scanY - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+        }
+      }
+      curXs.sort((u, v) => u - v);
+      curXs.forEach(x => {
+        ctx.beginPath(); ctx.arc(x, scanY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fb7185'; ctx.fill();
+      });
+    }
+
+    // SCENE 9: Boundary-Fill vs Flood-Fill
+    function drawScene9(w, h, p, t) {
+      const order = q9Conn === 4 ? bfs4Order : bfs8Order;
+      const fillCount = Math.floor(p * order.length);
+      const cell = Math.min(22, (h - 165) / GRID_SIZE);
+      const gW = GRID_SIZE * cell;
+
+      const drawGrid = (ox, title, fillColor, bColor) => {
+        ctx.fillStyle = fillColor;
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, ox + gW / 2, 42);
+
+        const oy = 56;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const isBound = Math.abs(r - 5) + Math.abs(c - 5) === 4;
+            ctx.fillStyle = isBound ? bColor : '#1e293b';
+            ctx.fillRect(ox + c * cell + 1, oy + r * cell + 1, cell - 2, cell - 2);
+          }
+        }
+        for (let i = 0; i < fillCount; i++) {
+          const [r, c] = order[i];
+          ctx.fillStyle = i === fillCount - 1 ? '#ffffff' : fillColor;
+          ctx.fillRect(ox + c * cell + 2, oy + r * cell + 2, cell - 4, cell - 4);
+        }
+      };
+
+      drawGrid(w * 0.25 - gW / 2, `BOUNDARY-FILL (${q9Conn}-Conn)`, '#38bdf8', '#fb7185');
+      drawGrid(w * 0.75 - gW / 2, `FLOOD-FILL (${q9Conn}-Conn)`, '#34d399', '#475569');
+    }
+
+    // SCENE 10: Scan Conversion Overview Mosaic
+    function drawScene10(w, h, p, t) {
+      const third = w / 3;
+      const cy = h * 0.43;
+
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+
+      // Panel 1: Line
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('1. LINE (DDA / Bresenham)', third * 0.5, 42);
+      const steps = 6;
+      const lc = Math.floor(p * steps) + 1;
+      for (let i = 0; i < Math.min(steps, lc); i++) {
+        ctx.fillRect(third * 0.5 - 50 + i * 16, cy + 35 - i * 12, 13, 13);
+      }
+
+      // Panel 2: Circle
+      ctx.fillStyle = '#a78bfa';
+      ctx.fillText('2. CIRCLE (8-Way)', third * 1.5, 42);
+      const r = 46;
+      const maxA = p * Math.PI * 2;
+      for (let a = 0; a < maxA; a += 0.3) {
+        ctx.fillRect(third * 1.5 + Math.cos(a) * r - 4, cy + Math.sin(a) * r - 4, 8, 8);
+      }
+
+      // Panel 3: Polygon
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('3. POLYGON (Scan-Line)', third * 2.5, 42);
+      const px = third * 2.5, py = cy;
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, py - 45); ctx.lineTo(px + 48, py + 38); ctx.lineTo(px - 48, py + 38);
+      ctx.closePath();
+      ctx.stroke();
+      const fillH = p * 80;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(px, py - 45); ctx.lineTo(px + 48, py + 38); ctx.lineTo(px - 48, py + 38);
+      ctx.closePath();
+      ctx.clip();
+      ctx.fillStyle = 'rgba(52,211,153,0.45)';
+      ctx.fillRect(px - 55, py - 45, 110, fillH);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    //  MAIN ANIMATION LOOP
+    // =========================================================================
+    function animate(ts) {
+      if (lastTimestamp === null) lastTimestamp = ts;
+      const dt = Math.min(0.1, (ts - lastTimestamp) / 1000);
+      lastTimestamp = ts;
+
+      const s = scenes[currentSceneIdx];
+      if (isPlaying) {
+        sceneTime += dt * speed;
+        if (sceneTime >= s.duration) {
+          if (autoAdvanceToggle.checked) {
+            loadScene(currentSceneIdx + 1);
+          } else {
+            sceneTime = 0;
+          }
+        }
+      }
+
+      const progress = Math.max(0, Math.min(1, sceneTime / s.duration));
+      timelineFillEl.style.width = `${progress * 100}%`;
+      timeCurrentEl.textContent = formatTime(sceneTime);
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      clearBg(rect.width, rect.height);
+
+      switch (s.id) {
+        case 1: drawScene1(rect.width, rect.height, progress, ts / 1000); break;
+        case 2: drawScene2(rect.width, rect.height, progress, ts / 1000); break;
+        case 3: drawScene3(rect.width, rect.height, progress, ts / 1000); break;
+        case 4: drawScene4(rect.width, rect.height, progress, ts / 1000); break;
+        case 5: drawScene5(rect.width, rect.height, progress, ts / 1000); break;
+        case 6: drawScene6(rect.width, rect.height, progress, ts / 1000); break;
+        case 7: drawScene7(rect.width, rect.height, progress, ts / 1000); break;
+        case 8: drawScene8(rect.width, rect.height, progress, ts / 1000); break;
+        case 9: drawScene9(rect.width, rect.height, progress, ts / 1000); break;
+        case 10: drawScene10(rect.width, rect.height, progress, ts / 1000); break;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = () => {
+      resizeCanvas();
+      loadScene(0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
